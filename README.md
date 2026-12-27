@@ -18,6 +18,7 @@ Inspired by community open-source projects like **Nisprog + RomRaider** (Nissan)
 3. **Phase 3 — Open-Source OBD-II Reader & Flasher**
    - Safe, verified backup, checksum verification, and flashing over standard CAN interfaces.
 4. **Phase 4 — Community Map Definitions**
+   - Done for `3S21DC54`: [XDF](defs/MM8GMFHW503-3S21DC54.xdf), [index of 644 tables](defs/3S21DC54-table-index.csv) and [how boost, torque and ignition work](docs/re-boost-torque-ignition-3S21DC54.md).
    - Open TunerPro `.xdf` and RomRaider `.xml` definitions (driver wish / pedal-to-torque, boost target, wastegate duty, ignition advance, knock control, MultiAir intake valve timing, fueling).
 
 ---
@@ -59,7 +60,13 @@ Inspired by community open-source projects like **Nisprog + RomRaider** (Nissan)
 
 ---
 
+## Tuning: read this first
+
+- **Do not raise `0x1F6B62`.** Earlier versions of this repository called it an overboost threshold. It is the maximum turbo speed; raising it, or scaling `0x1F6808..0x1F685F`, switches off overspeed protection.
+- `src/open8gmf/stage1_euro95.py` still does both, and is **not recommended**. It is kept only so that existing files can be reproduced and recognised.
+- Ignition below 0° under boost is no proof of knock on this ECU.
+
 ## Known 8GMF Quirks Documented
 
-- **Mode 01 PID `0x0E` (Timing Advance):** The 8GMF encodes positive BTDC timing as `A / 2` (`0x00` = `0.0°`, `0x10` = `+8.0°`) instead of standard SAE J1979 (`A / 2 - 64`). When internal timing drops below `0.0°` (**ATDC**, e.g. at idle torque control or heavy knock retard under boost), the ECU saturates PID `0x0E` to **`0x7F` (`127`)** instead of sending a negative signed byte.
+- **Mode 01 PID `0x0E` (Timing Advance):** The 8GMF encodes positive BTDC timing as `A / 2` (`0x00` = `0.0°`, `0x10` = `+8.0°`) instead of standard SAE J1979 (`A / 2 - 64`). When internal timing drops below `0.0°` (**ATDC**, e.g. at idle torque control, or under boost, where the factory base map itself is negative at high filling), the ECU saturates PID `0x0E` to **`0x7F` (`127`)** instead of sending a negative signed byte.
 - **Mode 01 PIDs `0x06` / `0x07` (STFT / LTFT):** Sent as signed 8-bit (`0x00` = `0%`) instead of standard `0x80` = `0%`.

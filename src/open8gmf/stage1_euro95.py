@@ -1,4 +1,12 @@
-"""Clean, knock-free Stage 1 calibration builder for Giulietta 1.4 MultiAir 170hp (3S21DC54).
+"""Superseded Stage 1 calibration builder for Giulietta 1.4 MultiAir 170hp (3S21DC54). NOT RECOMMENDED.
+
+Written before the 3S21DC54 code was decompiled. Known problems, see docs/re-boost-torque-ignition-3S21DC54.md:
+  - step 8 raises the maximum turbo speed (220,000 -> 236,000 rpm) and step 7 stretches the compressor map by 8 %;
+  - the boost curves give 7-14 % torque difference between the two valve modes in Dynamic (factory: 0-5 %);
+  - step 5 raises manifold pressure without adding torque, step 6 changes the cruise control, and curves 2 and 5
+    are only used on natural gas.
+Kept so that existing files can be reproduced and recognised. The text below is the original description.
+
 
 Target hardware & fuel:
   - Euro 95 (95 RON / E10)
@@ -30,6 +38,7 @@ Design philosophy (fixing all issues found in the forensic diff of the aftermark
 from __future__ import annotations
 
 import struct
+import warnings
 from dataclasses import dataclass
 
 from open8gmf.checksum import sum_u8_16
@@ -85,6 +94,12 @@ class CalibBuildSummary:
 
 def build_stage1_euro95_calib(stock_calib_128k: bytes) -> tuple[bytes, CalibBuildSummary]:
     """Build clean Euro 95 + FMIC + 200-cell Stage 1 calibration from stock 128 KB 3S21DC54."""
+    warnings.warn(
+        "build_stage1_euro95_calib raises the turbo speed limit and is not recommended; "
+        "see docs/re-boost-torque-ignition-3S21DC54.md",
+        DeprecationWarning,
+        stacklevel=2,
+    )
     if len(stock_calib_128k) != CALIB_SIZE:
         raise ValueError(f"Expected 128 KB (0x20000) calibration, got 0x{len(stock_calib_128k):X} bytes")
 
