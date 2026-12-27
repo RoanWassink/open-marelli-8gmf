@@ -20,6 +20,13 @@ HEADER_MAGIC = b"\xAA\x55\xCC\x33"
 CS_BOOT_OFFSET = 0x1F0016
 CS_APP_WORD16_OFFSET = 0x1F0042
 CS_MON_BYTE8_OFFSET = 0x1F0046
+SW_ID_OFFSET = 0x1F0026
+
+# Verified (start, end) ranges for the 0x1F0046 safety/monitor byte-sum region per SW ID.
+KNOWN_MON_RANGES: dict[str, tuple[int, int]] = {
+    "3N10DA44": (0x1208D0, 0x128104),
+    "3S21DC54": (0x124C7C, 0x12C608),
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -47,14 +54,24 @@ def sum_u16_be(data: bytes, start: int, end: int) -> int:
     return sum(words) & 0xFFFF
 
 
+def detect_sw_id(data: bytes) -> str:
+    """Extract the ASCII software ID string at 0x1F0026 (e.g. '3S21DC54')."""
+    if len(data) < SW_ID_OFFSET + 12:
+        return ""
+    return data[SW_ID_OFFSET : SW_ID_OFFSET + 12].decode("ascii", errors="ignore").strip()
+
+
 def inspect_8gmf_checksums(
     data: bytes,
-    mon_start: int = 0x1208D0,
-    mon_end: int = 0x128104,
+    mon_start: int | None = None,
+    mon_end: int | None = None,
 ) -> list[ChecksumStatus]:
     """Inspect stored complementary checksums in a 2.0 MB MM8GMFHW503 binary."""
-    if len(data) != FLASH_SIZE_MPC5565:
-        raise ValueError(f"Expected 2.0 MB (0x200000) MPC5565 image, got 0x{len(data):X} bytes")
+    if len(data) < FLASH_SIZE_MPC5565:
+        raise ValueError(f"Expected >= 2.0 MB (0x200000) MPC5565 image, got 0x{len(data):X} bytes")
+    if mon_start is None or mon_end is None:
+        sw_id = detect_sw_id(data)
+        mon_start, mon_end = KNOWN_MON_RANGES.get(sw_id, KNOWN_MON_RANGES["3S21DC54"])
 
     results: list[ChecksumStatus] = []
 
