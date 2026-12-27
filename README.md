@@ -18,7 +18,7 @@ Inspired by community open-source projects like **Nisprog + RomRaider** (Nissan)
 3. **Phase 3 — Open-Source OBD-II Reader & Flasher**
    - Safe, verified backup, checksum verification, and flashing over standard CAN interfaces.
 4. **Phase 4 — Community Map Definitions**
-   - Done for `3S21DC54`: [XDF](defs/MM8GMFHW503-3S21DC54.xdf), [index of all 629 tables](defs/3S21DC54-table-index.csv) and [how boost, torque and ignition work](docs/re-boost-torque-ignition-3S21DC54.md).
+   - Done for `3S21DC54`: [XDF](defs/MM8GMFHW503-3S21DC54.xdf), [index of 644 tables](defs/3S21DC54-table-index.csv) and [how boost, torque and ignition work](docs/re-boost-torque-ignition-3S21DC54.md).
    - Open TunerPro `.xdf` and RomRaider `.xml` definitions (driver wish / pedal-to-torque, boost target, wastegate duty, ignition advance, knock control, MultiAir intake valve timing, fueling).
 
 ---

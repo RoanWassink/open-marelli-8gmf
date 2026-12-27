@@ -11,7 +11,8 @@ This page **corrects** several earlier labels. They were guessed from table shap
 | `0x1F6360` rows 2, 3, 5, 11 | Overboost, All-Weather, Cold | **Natural gas** (CNG). A petrol car never reads them |
 | `0x1F29BA` / `0x1F2B7A` | Boost / airload request A / B | Manifold pressure setpoint per cylinder filling, petrol / CNG. Not a torque request |
 | `0x1F6168` | Boost target 2D map | Reference pressure, only subtracted from the measured one |
-| `0x1F33C8` | Torque / boost limiter | **Cruise control** limits (uses the set speed) |
+| `0x1F33C8` | Torque / boost limiter | **Cruise control**: maximum acceleration per gear (X/2048 m/s²), `TBMAXACC` |
+| `0x1F3438` | Last row of `0x1F33C8` | **Cruise control**: maximum torque by rpm (X/16 Nm, 145-200 Nm), `TBMAXTRQ` |
 | `0x1EAACA` / `0x1EACCA` | High-load torque ceiling | **Pedal maps for Dynamic** (pedal % × rpm → Nm) |
 | `0x1EB08A` / `0x1EB28A` | Driver wish torque, X/64 Nm | Pedal → **power** (X/128 kW) by vehicle speed |
 | `0x1E740C` | Ignition base | Ignition base for **CNG**. Petrol uses `0x1E71DC` |
@@ -21,7 +22,7 @@ This page **corrects** several earlier labels. They were guessed from table shap
 - Small-data anchors: `r13 = 0x400095E8`, `r2 = 0x0013460C`.
 - `0x11DF04(axis_end, value, n)`: unsigned axis lookup. **The pointer is the end of the axis**, so the axis starts at `axis_end - 2*n`. `0x11DE94` is the signed version.
 - `0x11DFA0` / `0x11DF74`: 1-D table, unsigned / signed. `0x11E038` / `0x11DFCC(table, x, y, width)`: 2-D table, unsigned / signed.
-- [`defs/3S21DC54-table-index.csv`](../defs/3S21DC54-table-index.csv) lists all 629 calibration tables found through these calls, with size, axes, inputs and callers. In all 234 2-D tables the width equals the length of the x axis.
+- [`defs/3S21DC54-table-index.csv`](../defs/3S21DC54-table-index.csv) lists the 644 calibration tables found through these calls, with size, axes, inputs and call sites. It comes from register tracking on the machine code and was compared with the decompiler output. In all 243 2-D tables the width equals the length of the x axis, and no two of them overlap.
 
 | RAM | Meaning | RAM | Meaning |
 |---|---|---|---|
@@ -51,6 +52,8 @@ limit = curve(rpm) * air_temp_factor(IAT, rpm) * warm-up factor * altitude facto
 | 6-10, 13-15 | | overboost | | `…OVBST…`; not read by this software |
 
 `0x0B7A7C` turns the limit into the largest possible filling, and `0x0B003C` turns that into the largest possible torque. The pedal maps ask for more than that at full pedal, so **these curves decide full-throttle torque**.
+
+The pedal request itself is limited by `0x1E98AA` (Nm) and `0x1E96AA` (kW) plus margins (`0x096220`). In the stock file these are never below the Dynamic pedal maps. The aftermarket tune raises the pedal maps by up to 20 Nm but not these limits.
 
 The air temperature factor (`0x1F5B78`) is 0.93 at 20 °C. A curve value of 2650 mbar gives 2464 mbar at the throttle.
 
@@ -88,6 +91,7 @@ The 8GMK has separate boost limits for low-octane fuel. This software multiplies
 - The original `0x0C87C0` was run in a CPU emulator (Unicorn) on three calibrations, two modes, three air temperatures and ten speeds. A separate reimplementation gave the same limit in all 360 comparisons.
 - The ECU's own maximum torque for Normal and Dynamic at 3000 rpm has a ratio of 0.916. The factory figures, 230 and 250 Nm, give 0.920. The absolute value needs one scale factor (0.865).
 - On the aftermarket tune the limit is 2464 mbar at 20 °C. Logged manifold pressure at steady high load was 241-248 kPa.
+- A second, independent static analysis of the same dump found 239 2-D maps. All 239 are in the index with the same signedness, and 229 have the same size. For the other ten, three had no size there and seven were inferred; the code gives the sizes used here.
 - The order of the 16 curves, the spacing of the compressor tables and the table names match a community XDF for the closely related 8GMK (`K540MC63`, by MPa). Addresses differ between the two.
 
 **Not confirmed:** calculated torque above about 4000 rpm (the model is too optimistic there), the exact role of ignition maps other than the base map, and anything on a car running a new calibration.
