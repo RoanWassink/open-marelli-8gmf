@@ -25,7 +25,7 @@ import time
 from dataclasses import dataclass
 from typing import Callable
 
-from open8gmf.isotp import parse_isotp_response
+from open8gmf.isotp import extract_isotp_messages
 from open8gmf.security import seed_to_key_2701_alt, seed_to_key_ccp_10c1
 from open8gmf.transport import Transport
 
@@ -75,10 +75,12 @@ class CcpFlashDumper:
 
     def _uds(self, req_hex: str, timeout_s: float = 3.0) -> bytes:
         raw = self._tx.exchange(req_hex, timeout_s=timeout_s)
-        parsed = parse_isotp_response(raw)
-        if not parsed.ok:
-            raise RuntimeError(f"UDS '{req_hex}' mislukt: {parsed.error} (raw={raw!r})")
-        return parsed.payload
+        msgs = extract_isotp_messages(raw)
+        for msg in msgs:
+            if len(msg) >= 3 and msg[0] == 0x7F and msg[2] == 0x78:
+                continue
+            return msg
+        raise RuntimeError(f"UDS '{req_hex}' mislukt (raw={raw!r})")
 
     def _ccp(self, payload: bytes, timeout_s: float = 1.5) -> bytes:
         if len(payload) != 8:
