@@ -157,3 +157,23 @@ def seed_to_key_can_boot(seed: bytes) -> bytes:
         x ^= 0xB2C3D4E5
     return struct.pack(">I", x)
 
+
+def seed_to_key_ccp_10c1(seed: bytes) -> bytes:
+    """Compute the 4-byte CCP UNLOCK (0x13) key for privilege ID 0x10C1 (0x0197C4..0x019830).
+
+    Grants full CCP privileges (0x53 = CAL | DAQ/UPLOAD | DIAG | PGM) in bootloader 28_53.
+    """
+    if len(seed) != 4:
+        raise ValueError(f"Expected 4-byte seed, got {len(seed)} bytes")
+    (x,) = struct.unpack(">I", seed)
+    for _ in range(8):
+        t = ((x + 0x23378993) & 0xFFFFFFFF) ^ 0x11E1AA44
+        msb = (t >> 31) & 1
+        y = ((t << 1) | (t >> 31)) & 0xFFFFFFFF
+        if msb:
+            y ^= 0x72324435
+            y = ((y >> 4) | (y << 28)) & 0xFFFFFFFF
+        x = ((y + 0x211AAA88) & 0xFFFFFFFF) ^ 0xAD773011
+    return struct.pack(">I", x)
+
+

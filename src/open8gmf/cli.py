@@ -8,8 +8,13 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+from open8gmf.ccp_dump import REGION_PRESETS, CcpFlashDumper
 from open8gmf.recon import DEFAULT_LIVE_DID_RANGES, Marelli8GMFRecon, ReconOptions
 from open8gmf.transport import Mock8GMFTransport, SerialTransport, list_serial_ports
+
+
+def _parse_hex_int(val: str) -> int:
+    return int(val, 0)
 
 
 def _parse_did_range(spec: str) -> tuple[int, int]:
@@ -85,6 +90,22 @@ def main(argv: list[str] | None = None) -> int:
         help="Optioneel: test ook Programming Session (0x10 02 + 0x27 01 seed + 0x11 01 reset). Alleen met motor UIT!",
     )
 
+    p_dump = sub.add_parser(
+        "dump",
+        help="100% read-only OBD-II MPC5565 flash dump via 28_53 bootloader CCP UPLOAD (motor UIT, contact AAN)",
+    )
+    p_dump.add_argument("--port", help="COM-poort (bijv. COM4 of /dev/ttyUSB0). Leeg = auto-detectie.")
+    p_dump.add_argument("--simulate", action="store_true", help="Gebruik ingebouwde 8GMF simulator (zonder auto)")
+    p_dump.add_argument(
+        "--region",
+        choices=sorted(REGION_PRESETS.keys()),
+        default="calib",
+        help="Standaard bereik: calib (128 KB 0x1E0000..0x1FFFFF), boot (128 KB), of full (2 MB)",
+    )
+    p_dump.add_argument("--start", type=_parse_hex_int, help="Optioneel aangepast startadres (bijv. 0x1F0000)")
+    p_dump.add_argument("--length", type=_parse_hex_int, help="Optionele aangepaste lengte in bytes (bijv. 0x100)")
+    p_dump.add_argument("--out", help="Uitvoerbestand (standaard: dump_8gmf_<region>_<datum>.bin)")
+
     args = parser.parse_args(argv)
 
     if args.command == "ports":
@@ -119,6 +140,36 @@ def main(argv: list[str] | None = None) -> int:
         out_path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
         _print_summary(report)
         print(f"\nVolledig rapport opgeslagen in: {out_path.resolve()}")
+        return 0
+
+    if args.command == "dump":
+        start, length = REGION_PRESETS[args.region]
+        if args.start is not None:
+            start = args.start
+        if args.length is not None:
+            length = args.length
+
+        tx = Mock8GMFTransport() if args.simulate else SerialTransport(port=args.port)
+        try:
+            tx.open()
+            dumper = CcpFlashDumper(tx)
+
+            def _progress(done: int, total: int) -> None:
+                pct = (done * 100.0) / total
+                print(f"\r  Lezen 0x{start:06X}..0x{start + total:06X}: {done}/{total} bytes ({pct:5.1f}%)", end="", flush=True)
+
+            res = dumper.dump(start, length, progress_cb=_progress)
+            print()
+        except Exception as exc:
+            print(f"\n[FOUT] {exc}", file=sys.stderr)
+            return 1
+        finally:
+            tx.close()
+
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        out_path = Path(args.out) if args.out else Path.cwd() / f"dump_8gmf_{args.region}_{stamp}.bin"
+        out_path.write_bytes(res.data)
+        print(f"OK! {res.length} bytes gelezen via {res.ccp_mode} in {res.duration_s}s -> {out_path.resolve()}")
         return 0
 
     return 0

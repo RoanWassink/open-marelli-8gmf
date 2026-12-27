@@ -1,0 +1,174 @@
+<!-- Open-source TunerPro XDF prototype for Magneti Marelli IAW 8GMF (MM8GMFHW503 / 51896767 / 3S21DC54) -->
+<!-- Reverse-engineered directly from PowerPC MPC5565 interpolation call sites (0x11DFCC / 0x11E038). -->
+<XDFFORMAT version="1.60">
+  <XDFHEADER>
+    <flags>0x1</flags>
+    <fileversion>0.1</fileversion>
+    <deftitle>Alfa Romeo Giulietta 1.4 MultiAir 170hp - MM8GMFHW503 3S21DC54 (Open 8GMF Prototype)</deftitle>
+    <description>Open-source PowerPC-verified map prototype for Magneti Marelli IAW 8GMF HW503 SW 3S21DC54 (2.0 MB MPC5565 full flash). Verify scaling on live car logs before tuning.</description>
+    <author>open-marelli-8gmf</author>
+    <BASEOFFSET offset="0" subtract="0" />
+    <DEFAULTS datasizeinbits="16" sigdigits="2" outputtype="1" signed="0" lsbfirst="0" float="0" />
+    <REGION type="0xFFFFFFFF" startaddress="0x0" size="0x200000" regionflags="0x0" name="MPC5565 2MB Flash" desc="Full 2.0 MB internal flash" />
+    <CATEGORY index="0x0" name="Torque &amp; Driver Wish" />
+    <CATEGORY index="0x1" name="Ignition Advance" />
+    <CATEGORY index="0x2" name="Fuel &amp; Lambda" />
+    <CATEGORY index="0x3" name="Boost &amp; Load" />
+  </XDFHEADER>
+
+  <XDFTABLE uniqueid="0x1001" flags="0x0">
+    <title>Driver Wish Torque - Normal (0x1EB08A)</title>
+    <description>Caller 0x09FDFC (interp2d s16 0x11DFCC). Stock max 15360 raw (240.0 Nm @ X/64).</description>
+    <CATEGORYMEM index="0" category="1" />
+    <XDFAXIS id="x" uniqueid="0x0">
+      <EMBEDDEDDATA mmedelementsizebits="16" mmedcolcount="16" />
+      <indexcount>16</indexcount>
+      <outputtype>4</outputtype>
+      <embedinfo type="1" />
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0">
+      <EMBEDDEDDATA mmedelementsizebits="16" mmedrowcount="16" />
+      <indexcount>16</indexcount>
+      <outputtype>4</outputtype>
+      <embedinfo type="1" />
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="z">
+      <EMBEDDEDDATA mmedtypeflags="0x01" mmedaddress="0x1EB08A" mmedelementsizebits="16" mmedrowcount="16" mmedcolcount="16" />
+      <units>Nm</units>
+      <decimalpl>1</decimalpl>
+      <MATH equation="X / 64.0"><VAR id="X" /></MATH>
+    </XDFAXIS>
+  </XDFTABLE>
+
+  <XDFTABLE uniqueid="0x1002" flags="0x0">
+    <title>Driver Wish Torque - Dynamic (0x1EB28A)</title>
+    <description>Caller 0x0A0068 (interp2d s16 0x11DFCC). Stock max 16640 raw (260.0 Nm @ X/64).</description>
+    <CATEGORYMEM index="0" category="1" />
+    <XDFAXIS id="x" uniqueid="0x0">
+      <EMBEDDEDDATA mmedelementsizebits="16" mmedcolcount="16" />
+      <indexcount>16</indexcount>
+      <outputtype>4</outputtype>
+      <embedinfo type="1" />
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0">
+      <EMBEDDEDDATA mmedelementsizebits="16" mmedrowcount="16" />
+      <indexcount>16</indexcount>
+      <outputtype>4</outputtype>
+      <embedinfo type="1" />
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="z">
+      <EMBEDDEDDATA mmedtypeflags="0x01" mmedaddress="0x1EB28A" mmedelementsizebits="16" mmedrowcount="16" mmedcolcount="16" />
+      <units>Nm</units>
+      <decimalpl>1</decimalpl>
+      <MATH equation="X / 64.0"><VAR id="X" /></MATH>
+    </XDFAXIS>
+  </XDFTABLE>
+
+  <XDFTABLE uniqueid="0x2001" flags="0x0">
+    <title>Ignition Advance Map - Base/Optimal (0x1E740C)</title>
+    <description>Caller 0x093770 (interp2d s16 0x11DFCC). Scaling X/16 = deg BTDC (14.0..36.0 deg).</description>
+    <CATEGORYMEM index="0" category="2" />
+    <XDFAXIS id="x" uniqueid="0x0">
+      <EMBEDDEDDATA mmedelementsizebits="16" mmedcolcount="14" />
+      <indexcount>14</indexcount>
+      <outputtype>4</outputtype>
+      <embedinfo type="1" />
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0">
+      <EMBEDDEDDATA mmedelementsizebits="16" mmedrowcount="16" />
+      <indexcount>16</indexcount>
+      <outputtype>4</outputtype>
+      <embedinfo type="1" />
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="z">
+      <EMBEDDEDDATA mmedtypeflags="0x01" mmedaddress="0x1E740C" mmedelementsizebits="16" mmedrowcount="16" mmedcolcount="14" />
+      <units>deg BTDC</units>
+      <decimalpl>2</decimalpl>
+      <MATH equation="X / 16.0"><VAR id="X" /></MATH>
+    </XDFAXIS>
+  </XDFTABLE>
+
+  <XDFTABLE uniqueid="0x3001" flags="0x0">
+    <title>Target Lambda Enrichment - Main (0x1F5B78)</title>
+    <description>Caller 0x0C9EC4 (interp2d u16 0x11E038). Scaling X/16384 = Lambda (0.80..1.02).</description>
+    <CATEGORYMEM index="0" category="3" />
+    <XDFAXIS id="x" uniqueid="0x0">
+      <EMBEDDEDDATA mmedelementsizebits="16" mmedcolcount="16" />
+      <indexcount>16</indexcount>
+      <outputtype>4</outputtype>
+      <embedinfo type="1" />
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0">
+      <EMBEDDEDDATA mmedelementsizebits="16" mmedrowcount="16" />
+      <indexcount>16</indexcount>
+      <outputtype>4</outputtype>
+      <embedinfo type="1" />
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="z">
+      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1F5B78" mmedelementsizebits="16" mmedrowcount="16" mmedcolcount="16" />
+      <units>Lambda</units>
+      <decimalpl>3</decimalpl>
+      <MATH equation="X / 16384.0"><VAR id="X" /></MATH>
+    </XDFAXIS>
+  </XDFTABLE>
+
+  <XDFTABLE uniqueid="0x4001" flags="0x0">
+    <title>Torque / Load Map A - Normal (0x1F4442)</title>
+    <description>Caller 0x0C4E24 (interp2d u16 0x11E038, 16x6). Stock range 160..290.</description>
+    <CATEGORYMEM index="0" category="4" />
+    <XDFAXIS id="x" uniqueid="0x0">
+      <EMBEDDEDDATA mmedelementsizebits="16" mmedcolcount="16" />
+      <indexcount>16</indexcount>
+      <outputtype>4</outputtype>
+      <embedinfo type="1" />
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0">
+      <EMBEDDEDDATA mmedelementsizebits="16" mmedrowcount="6" />
+      <indexcount>6</indexcount>
+      <outputtype>4</outputtype>
+      <embedinfo type="1" />
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="z">
+      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1F4442" mmedelementsizebits="16" mmedrowcount="6" mmedcolcount="16" />
+      <units>raw</units>
+      <decimalpl>0</decimalpl>
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+  </XDFTABLE>
+
+  <XDFTABLE uniqueid="0x4002" flags="0x0">
+    <title>Torque / Load Map B - Dynamic (0x1F4502)</title>
+    <description>Caller 0x0C4E78 (interp2d u16 0x11E038, 16x6). Stock range 175..370.</description>
+    <CATEGORYMEM index="0" category="4" />
+    <XDFAXIS id="x" uniqueid="0x0">
+      <EMBEDDEDDATA mmedelementsizebits="16" mmedcolcount="16" />
+      <indexcount>16</indexcount>
+      <outputtype>4</outputtype>
+      <embedinfo type="1" />
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0">
+      <EMBEDDEDDATA mmedelementsizebits="16" mmedrowcount="6" />
+      <indexcount>6</indexcount>
+      <outputtype>4</outputtype>
+      <embedinfo type="1" />
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="z">
+      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1F4502" mmedelementsizebits="16" mmedrowcount="6" mmedcolcount="16" />
+      <units>raw</units>
+      <decimalpl>0</decimalpl>
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+  </XDFTABLE>
+</XDFFORMAT>

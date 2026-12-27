@@ -164,13 +164,22 @@ class SerialTransport(Transport):
 class Mock8GMFTransport(Transport):
     """Realistic Magneti Marelli IAW 8GMF HW503 (29-bit CAN) simulator for offline testing."""
 
-    def __init__(self) -> None:
+    def __init__(self, flash_image: bytes | None = None, require_10c1_unlock: bool = False) -> None:
         self._opened = False
         self._protocol = "7"
+        self._cp = "18"
         self._header = "DB33F1"
         self._rx_filter = ""
         self._session = 0x01
         self._seed_counter = 0
+        self._ccp_arm_state = 0  # 0x40000BB0: 0=off, 1=armed(10 62), 2=seed(27 62), 3=unlocked(27 63), 4=connected
+        self._last_2762_seed = b"\x00\x00\x00\x00"
+        self._ccp_connected = False
+        self._ccp_priv = 0x00
+        self._ccp_seed = b"\x11\x22\x33\x44"
+        self._ccp_mta = 0
+        self._require_10c1_unlock = require_10c1_unlock
+        self._flash = flash_image if flash_image is not None else bytes((i * 37 + 11) & 0xFF for i in range(0x200000))
 
     @property
     def name(self) -> str:
@@ -183,9 +192,19 @@ class Mock8GMFTransport(Transport):
         self._opened = False
 
     def exchange(self, cmd: str, timeout_s: float = 2.0) -> str:
-        c = cmd.strip().upper().replace(" ", "")
+        from open8gmf.security import seed_to_key_2701_alt, seed_to_key_ccp_10c1
+
+        raw_parts = cmd.strip().upper().split()
+        # Strip optional ELM327 trailing response-count digit (e.g. "... 1")
+        if len(raw_parts) == 9 and raw_parts[-1] in ("1", "2"):
+            raw_parts = raw_parts[:-1]
+        c = "".join(raw_parts)
+
         if c in ("ATZ", "ATWS"):
             self._session = 0x01
+            self._ccp_arm_state = 0
+            self._ccp_connected = False
+            self._ccp_priv = 0
             return "ELM327 v1.4b"
         if c == "ATI":
             return "ELM327 v1.4b"
@@ -201,6 +220,9 @@ class Mock8GMFTransport(Transport):
             return self._protocol
         if c.startswith("ATSP"):
             self._protocol = c[4:]
+            return "OK"
+        if c.startswith("ATCP"):
+            self._cp = c[4:]
             return "OK"
         if c.startswith("ATSH"):
             self._header = c[4:]
@@ -225,13 +247,55 @@ class Mock8GMFTransport(Transport):
         if c == "0902":
             return "NO DATA"
         if c == "0904":
-            # Simulated Calibration ID
             cal = b"MM8GMFHW503_1842"
             return self._fmt_multiframe(b"\x49\x04\x01" + cal)
         if c == "0906":
             return "49 06 01 DE AD BE EF"
 
-        # CCP check on raw CAN header -> silent by default on OBD
+        # Bootloader 28_53 CCP channel on 29-bit 0x1E394001 -> 0x1E3D4001
+        if self._cp == "1E" and self._header == "394001":
+            if self._ccp_arm_state not in (3, 4) or len(c) != 16:
+                return "NO DATA"
+            pkt = bytes.fromhex(c)
+            cmd_id, ctr = pkt[0], pkt[1]
+            if cmd_id == 0x01:  # CONNECT
+                self._ccp_connected = True
+                self._ccp_arm_state = 4
+                return f"FF 00 {ctr:02X} FE 00 00 00 00"
+            if not self._ccp_connected:
+                return "NO DATA"
+            if cmd_id == 0x17:  # EXCHANGE_ID
+                req_id = (pkt[2] << 8) | pkt[3]
+                if req_id == 0x50C2:
+                    self._ccp_priv = 0x00 if self._require_10c1_unlock else 0x03
+                elif req_id == 0x10C1:
+                    self._ccp_priv = 0x00
+                return f"FF 00 {ctr:02X} 04 00 03 00 8E"
+            if cmd_id == 0x12:  # GET_SEED
+                s = self._ccp_seed
+                return f"FF 00 {ctr:02X} 01 {s[0]:02X} {s[1]:02X} {s[2]:02X} {s[3]:02X}"
+            if cmd_id == 0x13:  # UNLOCK
+                if pkt[2:6] == seed_to_key_ccp_10c1(self._ccp_seed):
+                    self._ccp_priv = 0x53
+                    return f"FF 00 {ctr:02X} 53 00 00 00 00"
+                return f"FF 35 {ctr:02X} 00 00 00 00 00"
+            if cmd_id == 0x02:  # SET_MTA
+                self._ccp_mta = int.from_bytes(pkt[4:8], "big")
+                return f"FF 00 {ctr:02X} 00 00 00 00 00"
+            if cmd_id == 0x04:  # UPLOAD
+                if not (self._ccp_priv & 0x02):
+                    return f"FF 33 {ctr:02X} 00 00 00 00 00"
+                n = min(pkt[2], 5)
+                chunk = self._flash[self._ccp_mta : self._ccp_mta + n]
+                self._ccp_mta += n
+                padded = chunk + b"\x00" * (5 - len(chunk))
+                return f"FF 00 {ctr:02X} " + " ".join(f"{b:02X}" for b in padded)
+            if cmd_id == 0x07:  # DISCONNECT
+                self._ccp_connected = False
+                return f"FF 00 {ctr:02X} 00 00 00 00 00"
+            return f"FF 30 {ctr:02X} 00 00 00 00 00"
+
+        # CCP check on other raw CAN headers -> silent by default on OBD
         if self._header not in ("DA10F1", "DB33F1", "7E0"):
             return "NO DATA"
 
@@ -244,6 +308,9 @@ class Mock8GMFTransport(Transport):
             if sub == 0x02:
                 self._session = 0x02
                 return "7F 10 78\r50 02 00 32 01 F4"
+            if sub == 0x62 and self._session == 0x02:
+                self._ccp_arm_state = 1
+                return "50 62"
             return "7F 10 12"
 
         # TesterPresent (0x3E)
@@ -253,6 +320,9 @@ class Mock8GMFTransport(Transport):
         # ECUReset (0x11)
         if c == "1101":
             self._session = 0x01
+            self._ccp_arm_state = 0
+            self._ccp_connected = False
+            self._ccp_priv = 0
             return "51 01"
 
         # UDS ReadDataByIdentifier (0x22)
@@ -288,7 +358,19 @@ class Mock8GMFTransport(Transport):
                 return self._fmt_multiframe(b"\x5A\x80MM8GMFHW503_51896770")
             return "7F 1A 11"
 
-        # SecurityAccess RequestSeed (0x27)
+        # SecurityAccess RequestSeed / SendKey (0x27)
+        if c == "2762" and self._session == 0x02 and self._ccp_arm_state == 1:
+            self._seed_counter += 1
+            self._last_2762_seed = ((0x1782E800 + self._seed_counter) & 0xFFFFFFFF).to_bytes(4, "big")
+            self._ccp_arm_state = 2
+            b = self._last_2762_seed
+            return f"67 62 {b[0]:02X} {b[1]:02X} {b[2]:02X} {b[3]:02X}"
+        if c.startswith("2763") and len(c) == 12 and self._session == 0x02 and self._ccp_arm_state == 2:
+            sent_key = bytes.fromhex(c[4:12])
+            if sent_key == seed_to_key_2701_alt(self._last_2762_seed):
+                self._ccp_arm_state = 3
+                return "67 63"
+            return "7F 27 35"
         if c.startswith("27") and len(c) == 4:
             lvl = int(c[2:4], 16)
             if self._session == 0x01:
