@@ -20,22 +20,26 @@ Because `0x1E0000..0x1FFFFF` is a single standalone flash block and the bootload
    - TX: `27 01` → RX: `67 01 <4-byte seed>`
    - Compute `key = seed_to_key_2701(seed)` (`0x005278`, Schrage LCG mod `30323`/`30269`)
    - TX: `27 02 <4-byte key>` → RX: `67 02` (sets `0xea = 1`, state `0xb9 = 5`)
-3. **Erase Calibration Block (`31 01 FF 00`, 10 bytes — `0x01521C..0x0152CC`)**:
+3. **Write Calibration Fingerprint (`2E F1 85`, 16 bytes — `0x014234..0x0142FC`, table `0x01EAE0`)**:
+   - **Mandatory before Erase (`0x01531C` checks `0x229 != 0`, otherwise NRC `0x24`!)**
+   - TX: `2E F1 85 <13-byte fingerprint>` (factory format: `01` + 9-byte ASCII shop ID + 3-byte BCD `YY MM DD`, e.g. `01 4F 50 45 4E 38 47 4D 46 20 26 12 27`)
+   - RX: `6E F1 85` (sets `0x229 = 1`, state `0xb9 = 5`)
+4. **Erase Calibration Block (`31 01 FF 00`, 10 bytes — `0x01521C..0x01540C`, states `0x06 -> 0x07 -> 0x09 -> 0x0A`)**:
    - TX: `31 01 FF 00 1E 00 00 1F FF FF`
-   - Bootloader verifies start == `0x1E0000` (`*(0x280(r31))`) and end == `0x1FFFFF`, erases block `0x00000400`, and transitions state `0xb9 = 0x0A`.
-4. **RequestDownload Uncompressed (`34`, `0x01496C..0x014AC0`)**:
+   - Bootloader verifies `0xea == 1`, `0x229 == 1`, `0xb6 != 0`, start == `0x1E0000`, end == `0x1FFFFF`. Saves fingerprint to EEPROM (`state 0x06`), erases MPC5565 block `0x13` (`0x1E0000..0x1FFFFF`, `state 0x09`), emits `7F 31 78` ResponsePending while busy, then returns `71 01 FF 00` (`0xb9 = 0x0A`).
+5. **RequestDownload Uncompressed (`34`, `0x01496C..0x014BB0`)**:
    - TX: `34 00 33 1E 00 00 02 00 00` (dataFormatIdentifier=`0x00` uncompressed, ALFID=`0x33` = 3-byte addr + 3-byte len; `0x44` 4+4 is also accepted)
    - Unlike `0x020000` (application), **`0x1E0000` explicitly permits `dataFormatIdentifier = 0x00` (raw uncompressed binary)** (`0x0146DC`).
    - RX: `74 20 0F FF` (`0x014B80..0x014B8C`: 2-byte length format, `maxNumberOfBlockLength = 0x0FFF` = 4,095 bytes total UDS PDU; max payload per `36` call is `0x0FFD` = 4,093 bytes per `0x015FA4..0x015FB0`).
-5. **TransferData (`36`, `0x015F68..0x0160DC`) & RequestTransferExit (`37`, `0x0158B8..0x015A2C`)**:
-   - Stream the 131,072 bytes (`0x1E0000..0x1FFFFF`) in sequential `36 <seq> <payload>` blocks (`seq = 0x01..0xFF, 0x00..`; e.g., `2048`- or `1024`-byte chunks align cleanly with the internal `0x1000` (4 KB) double-buffered flash writer at `0x014BC0..0x014CF4`).
+6. **TransferData (`36`, `0x015F68..0x0160DC`) & RequestTransferExit (`37`, `0x0158B8..0x015A2C`)**:
+   - Stream the 131,072 bytes (`0x1E0000..0x1FFFFF`) in sequential `36 <seq> <payload>` blocks (`seq = 0x01..0xFF, 0x00..`; e.g., `256`-byte chunks fit cleanly inside STN1130's 2 KB UART buffer and align `16 × 256 = 4096` with the internal `0x1000` double-buffered flash writer at `0x014BC0..0x014CF4`).
    - RX: `76 <seq>` (may send `7F 36 78` ResponsePending while programming a 4 KB flash page; supports idempotent retry of `seq - 1`; returns NRC `0x73` on wrong sequence counter).
-   - After all 131,072 bytes are sent, send `37` → RX: `77` (flushes any final buffered flash page).
-6. **Verify Calibration Integrity & HW/SW Match (`31 01 FF 01`, 12 bytes — `0x01543C..0x01551C`)**:
-   - Bootloader cross-checks HW string (`MM8GMFHW503` @ `0x1F004A`, `0x004C40`) and SW string (`3S21DC54` @ `0x1F0026`, `0x004D30`) against EEPROM.
-   - TX: `31 01 FF 01 1E 00 00 1F FF FF <cs_hi> <cs_lo>`
-   - In 29-bit UDS mode, `0x01D5E8` sets `0x154(r31) = 0xF1` (not `0x01`), so `0x0028C4` computes `sum_u8_16` over the **full inclusive range `0x1E0000..0x1FFFFF`** (`sum(calib_bytes) & 0xFFFF`), compares against `<cs_hi><cs_lo>` stored in `0x104(r31)`, and commits the calibration if equal.
-7. **ECU Reset (`11 01`)**:
+   - After all 131,072 bytes are sent, send `37` → RX: `77` (`0xb9 = 0x10`, flushes any final buffered flash page).
+7. **Start & Commit Calibration Checksum (`31 01 FF 01` + `31 03 FF 01` — `0x01543C..0x015680`, state `0x12 @ 0x002BA4`)**:
+   - TX: `31 01 FF 01 1E 00 00 1F FF FF <cs_hi> <cs_lo>` (12 bytes)
+   - Bootloader cross-checks HW string (`MM8GMFHW503` @ `0x1F004A`, `0x004C40`) and SW string (`3S21DC54` @ `0x1F0026`, `0x004D30`) against EEPROM, stores `<cs_hi><cs_lo>` in `0x104(r31)`, sets `0xb9 = 0x11`, and returns `71 01 FF 01`.
+   - **Mandatory commit step**: TX: `31 03 FF 01` (4 bytes: RequestRoutineResults). Bootloader transitions `0xb9 = 0x11 -> 0x12`, sends `7F 31 78`, runs `0x0028C4` (`sum_u8_16` over the full inclusive range `0x1E0000..0x1FFFFF` since `0x154 = 0xF1`), verifies `computed == expected` and `remaining == 0`, marks calibration valid in EEPROM (`0x4a38(2, 1)`, `+0x89 = 0xFF`), transitions `0xb9 = 0x14`, and returns **`71 03 FF 01`** (or NRC `0x72` on mismatch).
+8. **ECU Reset (`11 01`)**:
    - TX: `11 01` → RX: `51 01` (reboots into normal application).
 
 ## 3. Header Checksum Verification Proof
