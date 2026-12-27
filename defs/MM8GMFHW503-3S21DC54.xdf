@@ -1,44 +1,68 @@
 <!-- Open-source TunerPro XDF for Magneti Marelli IAW 8GMF (MM8GMFHW503 / 51896767 / 3S21DC54) -->
-<!-- Every address below is PowerPC-verified (3S21DC54) AND cross-verified against a real tuned OBD-II dump. -->
+<!-- Addresses, sizes and axes come from the interpolation calls in the decompiled 3S21DC54 code, see 3S21DC54-table-index.csv and docs/re-boost-torque-ignition-3S21DC54.md. -->
 <XDFFORMAT version="1.60">
   <XDFHEADER>
     <flags>0x1</flags>
-    <fileversion>0.2</fileversion>
-    <deftitle>Alfa Romeo Giulietta 1.4 MultiAir 170hp - MM8GMFHW503 3S21DC54 (Open 8GMF v0.2)</deftitle>
-    <description>Open-source PowerPC-verified TunerPro XDF for Magneti Marelli IAW 8GMF HW503 SW 3S21DC54 (works with full 2.0 MB flash; set BASEOFFSET 0x1E0000 subtract=1 for 128 KB calibration-only dumps).</description>
+    <fileversion>0.3</fileversion>
+    <deftitle>Alfa Romeo Giulietta 1.4 MultiAir 170hp - MM8GMFHW503 3S21DC54 (Open 8GMF v0.3)</deftitle>
+    <description>For the full 2.0 MB flash. For a 128 KB calibration-only dump set BASEOFFSET to offset 0x1E0000, subtract 1. Meaning from the ECU code; Marelli names from a community XDF for the closely related 8GMK (K540MC63, by MPa).</description>
     <author>open-marelli-8gmf</author>
     <BASEOFFSET offset="0" subtract="0" />
     <DEFAULTS datasizeinbits="16" sigdigits="2" outputtype="1" signed="0" lsbfirst="0" float="0" />
     <REGION type="0xFFFFFFFF" startaddress="0x0" size="0x200000" regionflags="0x0" name="MPC5565 2MB Flash" desc="Full 2.0 MB internal flash" />
     <CATEGORY index="0x0" name="Boost Control" />
-    <CATEGORY index="0x1" name="Fuel &amp; Lambda" />
-    <CATEGORY index="0x2" name="Torque &amp; Driver Wish" />
-    <CATEGORY index="0x3" name="Ignition Advance" />
-    <CATEGORY index="0x4" name="Safety &amp; DTC Switches" />
+    <CATEGORY index="0x1" name="Turbo Protection" />
+    <CATEGORY index="0x2" name="Fuel &amp; Lambda" />
+    <CATEGORY index="0x3" name="Torque &amp; Driver Wish" />
+    <CATEGORY index="0x4" name="Ignition Advance" />
+    <CATEGORY index="0x5" name="Cruise Control" />
+    <CATEGORY index="0x6" name="Natural Gas (unused on petrol cars)" />
+    <CATEGORY index="0x7" name="Safety &amp; DTC Switches" />
   </XDFHEADER>
 
   <XDFTABLE uniqueid="0x0101" flags="0x0">
-    <title>Boost Target Curves (16 Modes/Gears x 20 RPM) - 0x1F6360</title>
-    <description>16 boost target curves (mbar absolute) sharing 20-pt RPM axis at 0x1E50CC. Row 0/6=Normal, 1/10=Dynamic, 2/7=Overboost, 3=All-Weather, 11=Cold/1st-Gear Safe, 14/15=Protection.</description>
+    <title>Boost Limit Curves, all 16 - 0x1F6360</title>
+    <description>Maximum pressure before the throttle. Also sets the maximum torque. Multiplied by the air temperature factor (0x1F5B78), a warm-up factor and an altitude factor. This software reads only rows 0-5, 11 and 12 (0-based): 0 Normal full lift, 1 Dynamic full lift, 4 Normal early closing, 12 Dynamic early closing; 2, 3, 5 and 11 are natural gas. Rows 6-10 and 13-15 are the overboost set and are never read.</description>
     <CATEGORYMEM index="0" category="1" />
     <XDFAXIS id="x" uniqueid="0x0">
-      <EMBEDDEDDATA mmedaddress="0x1E50CC" mmedelementsizebits="16" mmedcolcount="20" />
+      <EMBEDDEDDATA mmedaddress="0x1E50CC" mmedelementsizebits="16" mmedcolcount="20" mmedmajorstridebits="0" mmedminorstridebits="0" />
       <units>RPM</units>
       <indexcount>20</indexcount>
       <outputtype>2</outputtype>
-      <embedinfo type="3" />
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
       <MATH equation="X"><VAR id="X" /></MATH>
     </XDFAXIS>
     <XDFAXIS id="y" uniqueid="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="16" mmedrowcount="16" />
-      <units>Curve #</units>
+      <EMBEDDEDDATA mmedelementsizebits="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
       <indexcount>16</indexcount>
       <outputtype>4</outputtype>
       <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <LABEL index="0" value="0" />
+      <LABEL index="1" value="1" />
+      <LABEL index="2" value="2" />
+      <LABEL index="3" value="3" />
+      <LABEL index="4" value="4" />
+      <LABEL index="5" value="5" />
+      <LABEL index="6" value="6" />
+      <LABEL index="7" value="7" />
+      <LABEL index="8" value="8" />
+      <LABEL index="9" value="9" />
+      <LABEL index="10" value="10" />
+      <LABEL index="11" value="11" />
+      <LABEL index="12" value="12" />
+      <LABEL index="13" value="13" />
+      <LABEL index="14" value="14" />
+      <LABEL index="15" value="15" />
       <MATH equation="X"><VAR id="X" /></MATH>
     </XDFAXIS>
     <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1F6360" mmedelementsizebits="16" mmedrowcount="16" mmedcolcount="20" />
+      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1F6360" mmedelementsizebits="16" mmedrowcount="16" mmedcolcount="20" mmedmajorstridebits="0" mmedminorstridebits="0" />
       <units>mbar abs</units>
       <decimalpl>0</decimalpl>
       <MATH equation="X"><VAR id="X" /></MATH>
@@ -46,52 +70,67 @@
   </XDFTABLE>
 
   <XDFTABLE uniqueid="0x0102" flags="0x0">
-    <title>Boost Target RPM Axis (20 pts) - 0x1E50CC</title>
-    <description>Shared 20-point RPM breakpoint axis for the 16 boost target curves at 0x1F6360.</description>
+    <title>Boost Limit - Normal, full lift - 0x1F6360</title>
+    <description>Row 0 of the set. Marelli name on 8GMK: TBMAXPNOMFLBNZ. (derived from its position)</description>
     <CATEGORYMEM index="0" category="1" />
     <XDFAXIS id="x" uniqueid="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="16" mmedcolcount="20" />
+      <EMBEDDEDDATA mmedaddress="0x1E50CC" mmedelementsizebits="16" mmedcolcount="20" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>RPM</units>
       <indexcount>20</indexcount>
-      <outputtype>4</outputtype>
+      <outputtype>2</outputtype>
       <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
       <MATH equation="X"><VAR id="X" /></MATH>
     </XDFAXIS>
     <XDFAXIS id="y" uniqueid="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="16" mmedrowcount="1" />
+      <EMBEDDEDDATA mmedelementsizebits="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
       <indexcount>1</indexcount>
       <outputtype>4</outputtype>
       <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <LABEL index="0" value="0" />
       <MATH equation="X"><VAR id="X" /></MATH>
     </XDFAXIS>
     <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1E50CC" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="20" />
-      <units>RPM</units>
+      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1F6360" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="20" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>mbar abs</units>
       <decimalpl>0</decimalpl>
       <MATH equation="X"><VAR id="X" /></MATH>
     </XDFAXIS>
   </XDFTABLE>
 
   <XDFTABLE uniqueid="0x0103" flags="0x0">
-    <title>Boost Target 2D Map (14x16) - 0x1F6168</title>
-    <description>Caller 0x0C9C4C (interp2d u16 0x11E038). Units: mbar absolute.</description>
+    <title>Boost Limit - Dynamic, full lift - 0x1F6388</title>
+    <description>Row 1 of the set. Marelli name on 8GMK: TBMAXPNOMFLBNZSP.</description>
     <CATEGORYMEM index="0" category="1" />
     <XDFAXIS id="x" uniqueid="0x0">
-      <EMBEDDEDDATA mmedaddress="0x1E555A" mmedelementsizebits="16" mmedcolcount="14" />
+      <EMBEDDEDDATA mmedaddress="0x1E50CC" mmedelementsizebits="16" mmedcolcount="20" mmedmajorstridebits="0" mmedminorstridebits="0" />
       <units>RPM</units>
-      <indexcount>14</indexcount>
+      <indexcount>20</indexcount>
       <outputtype>2</outputtype>
-      <embedinfo type="3" />
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
       <MATH equation="X"><VAR id="X" /></MATH>
     </XDFAXIS>
     <XDFAXIS id="y" uniqueid="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="16" mmedrowcount="16" />
-      <indexcount>16</indexcount>
+      <EMBEDDEDDATA mmedelementsizebits="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <indexcount>1</indexcount>
       <outputtype>4</outputtype>
       <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <LABEL index="0" value="0" />
       <MATH equation="X"><VAR id="X" /></MATH>
     </XDFAXIS>
     <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1F6168" mmedelementsizebits="16" mmedrowcount="16" mmedcolcount="14" />
+      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1F6388" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="20" mmedmajorstridebits="0" mmedminorstridebits="0" />
       <units>mbar abs</units>
       <decimalpl>0</decimalpl>
       <MATH equation="X"><VAR id="X" /></MATH>
@@ -99,365 +138,1226 @@
   </XDFTABLE>
 
   <XDFTABLE uniqueid="0x0104" flags="0x0">
-    <title>Boost / Airload Request Map A (16x14) - 0x1F29BA</title>
-    <description>Caller 0x0BAD7C (interp2d u16 0x11E038).</description>
+    <title>Boost Limit - Normal, early closing - 0x1F6400</title>
+    <description>Row 4 of the set. Marelli name on 8GMK: TBMAXPNOMVVABNZ.</description>
     <CATEGORYMEM index="0" category="1" />
     <XDFAXIS id="x" uniqueid="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="16" mmedcolcount="16" />
-      <indexcount>16</indexcount>
-      <outputtype>4</outputtype>
+      <EMBEDDEDDATA mmedaddress="0x1E50CC" mmedelementsizebits="16" mmedcolcount="20" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>RPM</units>
+      <indexcount>20</indexcount>
+      <outputtype>2</outputtype>
       <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
       <MATH equation="X"><VAR id="X" /></MATH>
     </XDFAXIS>
     <XDFAXIS id="y" uniqueid="0x0">
-      <EMBEDDEDDATA mmedaddress="0x1E555A" mmedelementsizebits="16" mmedrowcount="14" />
-      <units>RPM</units>
-      <indexcount>14</indexcount>
-      <outputtype>2</outputtype>
-      <embedinfo type="3" />
+      <EMBEDDEDDATA mmedelementsizebits="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <indexcount>1</indexcount>
+      <outputtype>4</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <LABEL index="0" value="0" />
       <MATH equation="X"><VAR id="X" /></MATH>
     </XDFAXIS>
     <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1F29BA" mmedelementsizebits="16" mmedrowcount="14" mmedcolcount="16" />
-      <units>raw</units>
+      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1F6400" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="20" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>mbar abs</units>
       <decimalpl>0</decimalpl>
       <MATH equation="X"><VAR id="X" /></MATH>
     </XDFAXIS>
   </XDFTABLE>
 
   <XDFTABLE uniqueid="0x0105" flags="0x0">
-    <title>Boost / Airload Request Map B (16x14) - 0x1F2B7A</title>
-    <description>Caller 0x0B9A28 (interp2d u16 0x11E038).</description>
+    <title>Boost Limit - Dynamic, early closing - 0x1F6540</title>
+    <description>Row 12 of the set. Marelli name on 8GMK: TBMXPNOMVVBNZSP.</description>
     <CATEGORYMEM index="0" category="1" />
     <XDFAXIS id="x" uniqueid="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="16" mmedcolcount="16" />
-      <indexcount>16</indexcount>
-      <outputtype>4</outputtype>
+      <EMBEDDEDDATA mmedaddress="0x1E50CC" mmedelementsizebits="16" mmedcolcount="20" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>RPM</units>
+      <indexcount>20</indexcount>
+      <outputtype>2</outputtype>
       <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
       <MATH equation="X"><VAR id="X" /></MATH>
     </XDFAXIS>
     <XDFAXIS id="y" uniqueid="0x0">
-      <EMBEDDEDDATA mmedaddress="0x1E555A" mmedelementsizebits="16" mmedrowcount="14" />
-      <units>RPM</units>
-      <indexcount>14</indexcount>
-      <outputtype>2</outputtype>
-      <embedinfo type="3" />
+      <EMBEDDEDDATA mmedelementsizebits="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <indexcount>1</indexcount>
+      <outputtype>4</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <LABEL index="0" value="0" />
       <MATH equation="X"><VAR id="X" /></MATH>
     </XDFAXIS>
     <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1F2B7A" mmedelementsizebits="16" mmedrowcount="14" mmedcolcount="16" />
-      <units>raw</units>
+      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1F6540" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="20" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>mbar abs</units>
       <decimalpl>0</decimalpl>
       <MATH equation="X"><VAR id="X" /></MATH>
     </XDFAXIS>
   </XDFTABLE>
 
   <XDFTABLE uniqueid="0x0106" flags="0x0">
-    <title>Overboost Fault Thresholds (2 words) - 0x1F6B62</title>
-    <description>Stock: 27500 / 28750 (2.75 / 2.875 bar abs fault trigger). Keep sane (~29500/30500) to protect against stuck wastegate.</description>
+    <title>Boost Limit Air Temperature Factor - 0x1F5B78</title>
+    <description>Normal. 0.93 at 20 deg C, 1.00 at 50 deg C, falling again above 55 deg C.</description>
     <CATEGORYMEM index="0" category="1" />
     <XDFAXIS id="x" uniqueid="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="16" mmedcolcount="2" />
-      <indexcount>2</indexcount>
-      <outputtype>4</outputtype>
+      <EMBEDDEDDATA mmedtypeflags="0x01" mmedaddress="0x1E5176" mmedelementsizebits="16" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>deg C</units>
+      <indexcount>16</indexcount>
+      <outputtype>2</outputtype>
       <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
       <MATH equation="X"><VAR id="X" /></MATH>
     </XDFAXIS>
     <XDFAXIS id="y" uniqueid="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="16" mmedrowcount="1" />
-      <indexcount>1</indexcount>
-      <outputtype>4</outputtype>
+      <EMBEDDEDDATA mmedaddress="0x1E50CC" mmedelementsizebits="16" mmedcolcount="20" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>RPM</units>
+      <indexcount>20</indexcount>
+      <outputtype>2</outputtype>
       <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
       <MATH equation="X"><VAR id="X" /></MATH>
     </XDFAXIS>
     <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1F6B62" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="2" />
-      <units>mbar*10</units>
+      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1F5B78" mmedelementsizebits="16" mmedrowcount="20" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>factor</units>
+      <decimalpl>3</decimalpl>
+      <MATH equation="X*6.103515625e-05"><VAR id="X" /></MATH>
+    </XDFAXIS>
+  </XDFTABLE>
+
+  <XDFTABLE uniqueid="0x0107" flags="0x0">
+    <title>Boost Limit Air Temperature Factor, Dynamic - 0x1F5DF8</title>
+    <description>Same for Dynamic.</description>
+    <CATEGORYMEM index="0" category="1" />
+    <XDFAXIS id="x" uniqueid="0x0">
+      <EMBEDDEDDATA mmedtypeflags="0x01" mmedaddress="0x1E5176" mmedelementsizebits="16" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>deg C</units>
+      <indexcount>16</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x1E50CC" mmedelementsizebits="16" mmedcolcount="20" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>RPM</units>
+      <indexcount>20</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="z">
+      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1F5DF8" mmedelementsizebits="16" mmedrowcount="20" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>factor</units>
+      <decimalpl>3</decimalpl>
+      <MATH equation="X*6.103515625e-05"><VAR id="X" /></MATH>
+    </XDFAXIS>
+  </XDFTABLE>
+
+  <XDFTABLE uniqueid="0x0108" flags="0x0">
+    <title>Manifold Pressure Setpoint per Filling (petrol) - 0x1F29BA</title>
+    <description>Wanted manifold pressure for a requested cylinder filling while the MultiAir valves close early. NOT a torque request: raising it costs boost and gives no torque.</description>
+    <CATEGORYMEM index="0" category="1" />
+    <XDFAXIS id="x" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x1E50F4" mmedelementsizebits="16" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>RPM</units>
+      <indexcount>16</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x1E553E" mmedelementsizebits="16" mmedcolcount="14" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>% filling</units>
+      <indexcount>14</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X*0.006103515625"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="z">
+      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1F29BA" mmedelementsizebits="16" mmedrowcount="14" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>mbar abs</units>
       <decimalpl>0</decimalpl>
       <MATH equation="X"><VAR id="X" /></MATH>
     </XDFAXIS>
   </XDFTABLE>
 
-  <XDFTABLE uniqueid="0x0201" flags="0x0">
-    <title>Target Lambda Map A (14x16) - 0x1E62FE</title>
-    <description>Caller 0x08CC44 (interp2d u16 0x11E038). Scaling X/1024 = Lambda (stock 1.00..0.78).</description>
-    <CATEGORYMEM index="0" category="2" />
+  <XDFTABLE uniqueid="0x0109" flags="0x0">
+    <title>Upstream Throttle Pressure, static reference - 0x1F6168</title>
+    <description>Only subtracted from the measured pressure (0x0C9C4C) for the exhaust back-pressure model. Not a boost target.</description>
+    <CATEGORYMEM index="0" category="1" />
     <XDFAXIS id="x" uniqueid="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="16" mmedcolcount="14" />
+      <EMBEDDEDDATA mmedaddress="0x1E553E" mmedelementsizebits="16" mmedcolcount="14" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>% filling</units>
+      <indexcount>14</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X*0.006103515625"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x1E50F4" mmedelementsizebits="16" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>RPM</units>
+      <indexcount>16</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="z">
+      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1F6168" mmedelementsizebits="16" mmedrowcount="16" mmedcolcount="14" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>mbar abs</units>
+      <decimalpl>0</decimalpl>
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+  </XDFTABLE>
+
+  <XDFTABLE uniqueid="0x010A" flags="0x0">
+    <title>Wastegate Feed-forward - 0x1F3ACE</title>
+    <description>Rows: corrected air flow (axis 0x1F3F06), columns: pressure ratio (axis 0x1F3F38).</description>
+    <CATEGORYMEM index="0" category="1" />
+    <XDFAXIS id="x" uniqueid="0x0">
+      <EMBEDDEDDATA mmedelementsizebits="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
       <indexcount>14</indexcount>
       <outputtype>4</outputtype>
       <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <LABEL index="0" value="0" />
+      <LABEL index="1" value="1" />
+      <LABEL index="2" value="2" />
+      <LABEL index="3" value="3" />
+      <LABEL index="4" value="4" />
+      <LABEL index="5" value="5" />
+      <LABEL index="6" value="6" />
+      <LABEL index="7" value="7" />
+      <LABEL index="8" value="8" />
+      <LABEL index="9" value="9" />
+      <LABEL index="10" value="10" />
+      <LABEL index="11" value="11" />
+      <LABEL index="12" value="12" />
+      <LABEL index="13" value="13" />
       <MATH equation="X"><VAR id="X" /></MATH>
     </XDFAXIS>
     <XDFAXIS id="y" uniqueid="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="16" mmedrowcount="16" />
+      <EMBEDDEDDATA mmedelementsizebits="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
       <indexcount>16</indexcount>
       <outputtype>4</outputtype>
       <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <LABEL index="0" value="0" />
+      <LABEL index="1" value="1" />
+      <LABEL index="2" value="2" />
+      <LABEL index="3" value="3" />
+      <LABEL index="4" value="4" />
+      <LABEL index="5" value="5" />
+      <LABEL index="6" value="6" />
+      <LABEL index="7" value="7" />
+      <LABEL index="8" value="8" />
+      <LABEL index="9" value="9" />
+      <LABEL index="10" value="10" />
+      <LABEL index="11" value="11" />
+      <LABEL index="12" value="12" />
+      <LABEL index="13" value="13" />
+      <LABEL index="14" value="14" />
+      <LABEL index="15" value="15" />
       <MATH equation="X"><VAR id="X" /></MATH>
     </XDFAXIS>
     <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1E62FE" mmedelementsizebits="16" mmedrowcount="16" mmedcolcount="14" />
-      <units>Lambda</units>
-      <decimalpl>3</decimalpl>
-      <MATH equation="X / 1024.0"><VAR id="X" /></MATH>
-    </XDFAXIS>
-  </XDFTABLE>
-
-  <XDFTABLE uniqueid="0x0202" flags="0x0">
-    <title>Target Lambda Map B (14x16) - 0x1E652E</title>
-    <description>Caller 0x08CBEC (interp2d u16 0x11E038). Scaling X/1024 = Lambda.</description>
-    <CATEGORYMEM index="0" category="2" />
-    <XDFAXIS id="x" uniqueid="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="16" mmedcolcount="14" />
-      <indexcount>14</indexcount>
-      <outputtype>4</outputtype>
-      <embedinfo type="1" />
-      <MATH equation="X"><VAR id="X" /></MATH>
-    </XDFAXIS>
-    <XDFAXIS id="y" uniqueid="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="16" mmedrowcount="16" />
-      <indexcount>16</indexcount>
-      <outputtype>4</outputtype>
-      <embedinfo type="1" />
-      <MATH equation="X"><VAR id="X" /></MATH>
-    </XDFAXIS>
-    <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1E652E" mmedelementsizebits="16" mmedrowcount="16" mmedcolcount="14" />
-      <units>Lambda</units>
-      <decimalpl>3</decimalpl>
-      <MATH equation="X / 1024.0"><VAR id="X" /></MATH>
-    </XDFAXIS>
-  </XDFTABLE>
-
-  <XDFTABLE uniqueid="0x0203" flags="0x0">
-    <title>Target Lambda Map C (14x16) - 0x1E6B66</title>
-    <description>Caller 0x08CC8C (interp2d u16 0x11E038). Scaling X/1024 = Lambda.</description>
-    <CATEGORYMEM index="0" category="2" />
-    <XDFAXIS id="x" uniqueid="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="16" mmedcolcount="14" />
-      <indexcount>14</indexcount>
-      <outputtype>4</outputtype>
-      <embedinfo type="1" />
-      <MATH equation="X"><VAR id="X" /></MATH>
-    </XDFAXIS>
-    <XDFAXIS id="y" uniqueid="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="16" mmedrowcount="16" />
-      <indexcount>16</indexcount>
-      <outputtype>4</outputtype>
-      <embedinfo type="1" />
-      <MATH equation="X"><VAR id="X" /></MATH>
-    </XDFAXIS>
-    <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1E6B66" mmedelementsizebits="16" mmedrowcount="16" mmedcolcount="14" />
-      <units>Lambda</units>
-      <decimalpl>3</decimalpl>
-      <MATH equation="X / 1024.0"><VAR id="X" /></MATH>
-    </XDFAXIS>
-  </XDFTABLE>
-
-  <XDFTABLE uniqueid="0x0204" flags="0x0">
-    <title>Target Lambda Map D (14x16) - 0x1E6DA8</title>
-    <description>Caller 0x08D2E4 (interp2d u16 0x11E038). Scaling X/1024 = Lambda.</description>
-    <CATEGORYMEM index="0" category="2" />
-    <XDFAXIS id="x" uniqueid="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="16" mmedcolcount="14" />
-      <indexcount>14</indexcount>
-      <outputtype>4</outputtype>
-      <embedinfo type="1" />
-      <MATH equation="X"><VAR id="X" /></MATH>
-    </XDFAXIS>
-    <XDFAXIS id="y" uniqueid="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="16" mmedrowcount="16" />
-      <indexcount>16</indexcount>
-      <outputtype>4</outputtype>
-      <embedinfo type="1" />
-      <MATH equation="X"><VAR id="X" /></MATH>
-    </XDFAXIS>
-    <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1E6DA8" mmedelementsizebits="16" mmedrowcount="16" mmedcolcount="14" />
-      <units>Lambda</units>
-      <decimalpl>3</decimalpl>
-      <MATH equation="X / 1024.0"><VAR id="X" /></MATH>
-    </XDFAXIS>
-  </XDFTABLE>
-
-  <XDFTABLE uniqueid="0x0301" flags="0x0">
-    <title>Torque Ceiling Map A (16x16) - 0x1EAACA</title>
-    <description>Caller 0x0A015C (interp2d s16 0x11DFCC). Scaling X/16.</description>
-    <CATEGORYMEM index="0" category="3" />
-    <XDFAXIS id="x" uniqueid="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="16" mmedcolcount="16" />
-      <indexcount>16</indexcount>
-      <outputtype>4</outputtype>
-      <embedinfo type="1" />
-      <MATH equation="X"><VAR id="X" /></MATH>
-    </XDFAXIS>
-    <XDFAXIS id="y" uniqueid="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="16" mmedrowcount="16" />
-      <indexcount>16</indexcount>
-      <outputtype>4</outputtype>
-      <embedinfo type="1" />
-      <MATH equation="X"><VAR id="X" /></MATH>
-    </XDFAXIS>
-    <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedtypeflags="0x01" mmedaddress="0x1EAACA" mmedelementsizebits="16" mmedrowcount="16" mmedcolcount="16" />
-      <units>Nm</units>
-      <decimalpl>1</decimalpl>
-      <MATH equation="X / 16.0"><VAR id="X" /></MATH>
-    </XDFAXIS>
-  </XDFTABLE>
-
-  <XDFTABLE uniqueid="0x0302" flags="0x0">
-    <title>Torque Ceiling Map B (16x16) - 0x1EACCA</title>
-    <description>Caller 0x0A0114 (interp2d s16 0x11DFCC). Scaling X/16.</description>
-    <CATEGORYMEM index="0" category="3" />
-    <XDFAXIS id="x" uniqueid="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="16" mmedcolcount="16" />
-      <indexcount>16</indexcount>
-      <outputtype>4</outputtype>
-      <embedinfo type="1" />
-      <MATH equation="X"><VAR id="X" /></MATH>
-    </XDFAXIS>
-    <XDFAXIS id="y" uniqueid="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="16" mmedrowcount="16" />
-      <indexcount>16</indexcount>
-      <outputtype>4</outputtype>
-      <embedinfo type="1" />
-      <MATH equation="X"><VAR id="X" /></MATH>
-    </XDFAXIS>
-    <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedtypeflags="0x01" mmedaddress="0x1EACCA" mmedelementsizebits="16" mmedrowcount="16" mmedcolcount="16" />
-      <units>Nm</units>
-      <decimalpl>1</decimalpl>
-      <MATH equation="X / 16.0"><VAR id="X" /></MATH>
-    </XDFAXIS>
-  </XDFTABLE>
-
-  <XDFTABLE uniqueid="0x0303" flags="0x0">
-    <title>Driver Wish Torque - Normal (16x16) - 0x1EB08A</title>
-    <description>Caller 0x09FDFC (interp2d s16 0x11DFCC). Stock max 240.0 Nm @ X/64.</description>
-    <CATEGORYMEM index="0" category="3" />
-    <XDFAXIS id="x" uniqueid="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="16" mmedcolcount="16" />
-      <indexcount>16</indexcount>
-      <outputtype>4</outputtype>
-      <embedinfo type="1" />
-      <MATH equation="X"><VAR id="X" /></MATH>
-    </XDFAXIS>
-    <XDFAXIS id="y" uniqueid="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="16" mmedrowcount="16" />
-      <indexcount>16</indexcount>
-      <outputtype>4</outputtype>
-      <embedinfo type="1" />
-      <MATH equation="X"><VAR id="X" /></MATH>
-    </XDFAXIS>
-    <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedtypeflags="0x01" mmedaddress="0x1EB08A" mmedelementsizebits="16" mmedrowcount="16" mmedcolcount="16" />
-      <units>Nm</units>
-      <decimalpl>1</decimalpl>
-      <MATH equation="X / 64.0"><VAR id="X" /></MATH>
-    </XDFAXIS>
-  </XDFTABLE>
-
-  <XDFTABLE uniqueid="0x0304" flags="0x0">
-    <title>Driver Wish Torque - Dynamic (16x16) - 0x1EB28A</title>
-    <description>Caller 0x0A0068 (interp2d s16 0x11DFCC). Stock max 260.0 Nm @ X/64.</description>
-    <CATEGORYMEM index="0" category="3" />
-    <XDFAXIS id="x" uniqueid="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="16" mmedcolcount="16" />
-      <indexcount>16</indexcount>
-      <outputtype>4</outputtype>
-      <embedinfo type="1" />
-      <MATH equation="X"><VAR id="X" /></MATH>
-    </XDFAXIS>
-    <XDFAXIS id="y" uniqueid="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="16" mmedrowcount="16" />
-      <indexcount>16</indexcount>
-      <outputtype>4</outputtype>
-      <embedinfo type="1" />
-      <MATH equation="X"><VAR id="X" /></MATH>
-    </XDFAXIS>
-    <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedtypeflags="0x01" mmedaddress="0x1EB28A" mmedelementsizebits="16" mmedrowcount="16" mmedcolcount="16" />
-      <units>Nm</units>
-      <decimalpl>1</decimalpl>
-      <MATH equation="X / 64.0"><VAR id="X" /></MATH>
-    </XDFAXIS>
-  </XDFTABLE>
-
-  <XDFTABLE uniqueid="0x0305" flags="0x0">
-    <title>Torque / Boost Limiter (8x8) - 0x1F33C8</title>
-    <description>Caller 0x0BCDD8 (interp2d u16 0x11E038). Stock 1638..2458 (row 7: 2320..3200).</description>
-    <CATEGORYMEM index="0" category="3" />
-    <XDFAXIS id="x" uniqueid="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="16" mmedcolcount="8" />
-      <indexcount>8</indexcount>
-      <outputtype>4</outputtype>
-      <embedinfo type="1" />
-      <MATH equation="X"><VAR id="X" /></MATH>
-    </XDFAXIS>
-    <XDFAXIS id="y" uniqueid="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="16" mmedrowcount="8" />
-      <indexcount>8</indexcount>
-      <outputtype>4</outputtype>
-      <embedinfo type="1" />
-      <MATH equation="X"><VAR id="X" /></MATH>
-    </XDFAXIS>
-    <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1F33C8" mmedelementsizebits="16" mmedrowcount="8" mmedcolcount="8" />
+      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1F3ACE" mmedelementsizebits="16" mmedrowcount="16" mmedcolcount="14" mmedmajorstridebits="0" mmedminorstridebits="0" />
       <units>raw</units>
       <decimalpl>0</decimalpl>
       <MATH equation="X"><VAR id="X" /></MATH>
     </XDFAXIS>
   </XDFTABLE>
 
-  <XDFTABLE uniqueid="0x0401" flags="0x0">
-    <title>Ignition Advance Map - Base/Optimal (14x16) - 0x1E740C</title>
-    <description>Caller 0x093770 (interp2d s16 0x11DFCC). Scaling X/16 = deg BTDC.</description>
-    <CATEGORYMEM index="0" category="4" />
+  <XDFTABLE uniqueid="0x010B" flags="0x0">
+    <title>Maximum Compressor Speed - 0x1F6B62</title>
+    <description>DO NOT RAISE. TCSPEEDLIM, TCSPEEDLIM_SUP, TCSPEEDRMAX (names and x8 scale from 8GMK). Stock 220000 / 230000 / 300000. Earlier versions of this file called these overboost fault thresholds; they are what keeps the turbo from overspeeding.</description>
+    <CATEGORYMEM index="0" category="2" />
     <XDFAXIS id="x" uniqueid="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="16" mmedcolcount="14" />
-      <indexcount>14</indexcount>
+      <EMBEDDEDDATA mmedelementsizebits="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <indexcount>3</indexcount>
       <outputtype>4</outputtype>
       <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <LABEL index="0" value="0" />
+      <LABEL index="1" value="1" />
+      <LABEL index="2" value="2" />
       <MATH equation="X"><VAR id="X" /></MATH>
     </XDFAXIS>
     <XDFAXIS id="y" uniqueid="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="16" mmedrowcount="16" />
-      <indexcount>16</indexcount>
+      <EMBEDDEDDATA mmedelementsizebits="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <indexcount>1</indexcount>
       <outputtype>4</outputtype>
       <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <LABEL index="0" value="0" />
       <MATH equation="X"><VAR id="X" /></MATH>
     </XDFAXIS>
     <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedtypeflags="0x01" mmedaddress="0x1E740C" mmedelementsizebits="16" mmedrowcount="16" mmedcolcount="14" />
-      <units>deg BTDC</units>
-      <decimalpl>2</decimalpl>
-      <MATH equation="X / 16.0"><VAR id="X" /></MATH>
+      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1F6B62" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="3" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>RPM</units>
+      <decimalpl>0</decimalpl>
+      <MATH equation="X*8"><VAR id="X" /></MATH>
     </XDFAXIS>
   </XDFTABLE>
 
-  <XDFTABLE uniqueid="0x0501" flags="0x0">
-    <title>DTC Enable Switch Table (199 bytes) - 0x1F92FA</title>
-    <description>1 byte per fault ID (0..198, direct 1-to-1 with 18-byte P-code table @ 0x10B73C). 1=enabled, 0=disabled. DO NOT blanket-zero!</description>
-    <CATEGORYMEM index="0" category="5" />
+  <XDFTABLE uniqueid="0x010C" flags="0x0">
+    <title>Compressor Pressure Ratio Limit - 0x1F6860</title>
+    <description>TBRPCOMPLIM. The compressor map of the fitted turbo. Change only together with the turbo.</description>
+    <CATEGORYMEM index="0" category="2" />
     <XDFAXIS id="x" uniqueid="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="8" mmedcolcount="16" />
-      <indexcount>16</indexcount>
-      <outputtype>4</outputtype>
+      <EMBEDDEDDATA mmedaddress="0x1F6A60" mmedelementsizebits="16" mmedcolcount="10" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>compressor RPM (corrected)</units>
+      <indexcount>10</indexcount>
+      <outputtype>2</outputtype>
       <embedinfo type="1" />
-      <MATH equation="X"><VAR id="X" /></MATH>
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X*8"><VAR id="X" /></MATH>
     </XDFAXIS>
     <XDFAXIS id="y" uniqueid="0x0">
-      <EMBEDDEDDATA mmedelementsizebits="8" mmedrowcount="12" />
-      <indexcount>12</indexcount>
+      <EMBEDDEDDATA mmedaddress="0x1F681C" mmedelementsizebits="16" mmedcolcount="24" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>kg/h (corrected)</units>
+      <indexcount>24</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X*0.125"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="z">
+      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1F6860" mmedelementsizebits="16" mmedrowcount="24" mmedcolcount="10" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>pressure ratio</units>
+      <decimalpl>3</decimalpl>
+      <MATH equation="X*6.103515625e-05"><VAR id="X" /></MATH>
+    </XDFAXIS>
+  </XDFTABLE>
+
+  <XDFTABLE uniqueid="0x010D" flags="0x0">
+    <title>Compressor Surge Flow Limit - 0x1F6808</title>
+    <description>Lowest corrected air flow per compressor speed.</description>
+    <CATEGORYMEM index="0" category="2" />
+    <XDFAXIS id="x" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x1F6A60" mmedelementsizebits="16" mmedcolcount="10" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>compressor RPM (corrected)</units>
+      <indexcount>10</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X*8"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0">
+      <EMBEDDEDDATA mmedelementsizebits="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <indexcount>1</indexcount>
       <outputtype>4</outputtype>
       <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <LABEL index="0" value="0" />
       <MATH equation="X"><VAR id="X" /></MATH>
     </XDFAXIS>
     <XDFAXIS id="z">
-      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1F92FA" mmedelementsizebits="8" mmedrowcount="12" mmedcolcount="16" />
+      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1F6808" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="10" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>kg/h</units>
+      <decimalpl>2</decimalpl>
+      <MATH equation="X*0.125"><VAR id="X" /></MATH>
+    </XDFAXIS>
+  </XDFTABLE>
+
+  <XDFTABLE uniqueid="0x010E" flags="0x0">
+    <title>Compressor Maximum Flow - 0x1F684C</title>
+    <description>Highest corrected air flow per compressor speed.</description>
+    <CATEGORYMEM index="0" category="2" />
+    <XDFAXIS id="x" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x1F6A60" mmedelementsizebits="16" mmedcolcount="10" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>compressor RPM (corrected)</units>
+      <indexcount>10</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X*8"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0">
+      <EMBEDDEDDATA mmedelementsizebits="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <indexcount>1</indexcount>
+      <outputtype>4</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <LABEL index="0" value="0" />
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="z">
+      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1F684C" mmedelementsizebits="16" mmedrowcount="1" mmedcolcount="10" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>kg/h</units>
+      <decimalpl>2</decimalpl>
+      <MATH equation="X*0.125"><VAR id="X" /></MATH>
+    </XDFAXIS>
+  </XDFTABLE>
+
+  <XDFTABLE uniqueid="0x010F" flags="0x0">
+    <title>Lambda, warm, full lift - 0x1E62FE</title>
+    <description>Petrol, valve mode 3.</description>
+    <CATEGORYMEM index="0" category="3" />
+    <XDFAXIS id="x" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x1E553E" mmedelementsizebits="16" mmedcolcount="14" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>% filling</units>
+      <indexcount>14</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X*0.006103515625"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x1E50CC" mmedelementsizebits="16" mmedcolcount="20" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>RPM</units>
+      <indexcount>20</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="z">
+      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1E62FE" mmedelementsizebits="16" mmedrowcount="20" mmedcolcount="14" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>lambda</units>
+      <decimalpl>3</decimalpl>
+      <MATH equation="X*0.0009765625"><VAR id="X" /></MATH>
+    </XDFAXIS>
+  </XDFTABLE>
+
+  <XDFTABLE uniqueid="0x0110" flags="0x0">
+    <title>Lambda, warm, early closing - 0x1E6B66</title>
+    <description>Petrol, valve modes other than 3.</description>
+    <CATEGORYMEM index="0" category="3" />
+    <XDFAXIS id="x" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x1E553E" mmedelementsizebits="16" mmedcolcount="14" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>% filling</units>
+      <indexcount>14</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X*0.006103515625"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x1E50CC" mmedelementsizebits="16" mmedcolcount="20" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>RPM</units>
+      <indexcount>20</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="z">
+      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1E6B66" mmedelementsizebits="16" mmedrowcount="20" mmedcolcount="14" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>lambda</units>
+      <decimalpl>3</decimalpl>
+      <MATH equation="X*0.0009765625"><VAR id="X" /></MATH>
+    </XDFAXIS>
+  </XDFTABLE>
+
+  <XDFTABLE uniqueid="0x0111" flags="0x0">
+    <title>Lambda, cold - 0x1E652E</title>
+    <description>Petrol, blended in below 18 deg C coolant.</description>
+    <CATEGORYMEM index="0" category="3" />
+    <XDFAXIS id="x" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x1E553E" mmedelementsizebits="16" mmedcolcount="14" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>% filling</units>
+      <indexcount>14</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X*0.006103515625"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x1E50CC" mmedelementsizebits="16" mmedcolcount="20" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>RPM</units>
+      <indexcount>20</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="z">
+      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1E652E" mmedelementsizebits="16" mmedrowcount="20" mmedcolcount="14" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>lambda</units>
+      <decimalpl>3</decimalpl>
+      <MATH equation="X*0.0009765625"><VAR id="X" /></MATH>
+    </XDFAXIS>
+  </XDFTABLE>
+
+  <XDFTABLE uniqueid="0x0112" flags="0x0">
+    <title>Lambda, second warm map - 0x1E6DA8</title>
+    <description>Petrol, multiplied by a coolant factor (0x1E6D96). Exact role not confirmed.</description>
+    <CATEGORYMEM index="0" category="3" />
+    <XDFAXIS id="x" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x1E553E" mmedelementsizebits="16" mmedcolcount="14" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>% filling</units>
+      <indexcount>14</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X*0.006103515625"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x1E50CC" mmedelementsizebits="16" mmedcolcount="20" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>RPM</units>
+      <indexcount>20</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="z">
+      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1E6DA8" mmedelementsizebits="16" mmedrowcount="20" mmedcolcount="14" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>lambda</units>
+      <decimalpl>3</decimalpl>
+      <MATH equation="X*0.0009765625"><VAR id="X" /></MATH>
+    </XDFAXIS>
+  </XDFTABLE>
+
+  <XDFTABLE uniqueid="0x0113" flags="0x0">
+    <title>Pedal to Torque - Normal, pull-away law - 0x1EA8CA</title>
+    <description>TCPLDECO. Asks for more than the engine can give at full pedal; the boost limit then decides.</description>
+    <CATEGORYMEM index="0" category="4" />
+    <XDFAXIS id="x" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x1E5208" mmedelementsizebits="16" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>% pedal</units>
+      <indexcount>16</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X*0.0625"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x1E5384" mmedelementsizebits="16" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>RPM</units>
+      <indexcount>16</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="z">
+      <EMBEDDEDDATA mmedtypeflags="0x01" mmedaddress="0x1EA8CA" mmedelementsizebits="16" mmedrowcount="16" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>Nm</units>
+      <decimalpl>2</decimalpl>
+      <MATH equation="X*0.0625"><VAR id="X" /></MATH>
+    </XDFAXIS>
+  </XDFTABLE>
+
+  <XDFTABLE uniqueid="0x0114" flags="0x0">
+    <title>Pedal to Torque - Normal, driving law - 0x1EB4A4</title>
+    <description>TCPLNORM. Asks for more than the engine can give at full pedal; the boost limit then decides.</description>
+    <CATEGORYMEM index="0" category="4" />
+    <XDFAXIS id="x" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x1E5208" mmedelementsizebits="16" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>% pedal</units>
+      <indexcount>16</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X*0.0625"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x1E5384" mmedelementsizebits="16" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>RPM</units>
+      <indexcount>16</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="z">
+      <EMBEDDEDDATA mmedtypeflags="0x01" mmedaddress="0x1EB4A4" mmedelementsizebits="16" mmedrowcount="16" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>Nm</units>
+      <decimalpl>2</decimalpl>
+      <MATH equation="X*0.0625"><VAR id="X" /></MATH>
+    </XDFAXIS>
+  </XDFTABLE>
+
+  <XDFTABLE uniqueid="0x0115" flags="0x0">
+    <title>Pedal to Torque - Dynamic, pull-away law - 0x1EAACA</title>
+    <description>TCPLDECO_SPORT. Asks for more than the engine can give at full pedal; the boost limit then decides.</description>
+    <CATEGORYMEM index="0" category="4" />
+    <XDFAXIS id="x" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x1E5208" mmedelementsizebits="16" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>% pedal</units>
+      <indexcount>16</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X*0.0625"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x1E5384" mmedelementsizebits="16" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>RPM</units>
+      <indexcount>16</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="z">
+      <EMBEDDEDDATA mmedtypeflags="0x01" mmedaddress="0x1EAACA" mmedelementsizebits="16" mmedrowcount="16" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>Nm</units>
+      <decimalpl>2</decimalpl>
+      <MATH equation="X*0.0625"><VAR id="X" /></MATH>
+    </XDFAXIS>
+  </XDFTABLE>
+
+  <XDFTABLE uniqueid="0x0116" flags="0x0">
+    <title>Pedal to Torque - Dynamic, driving law - 0x1EACCA</title>
+    <description>TCPLNORM_SPORT. Asks for more than the engine can give at full pedal; the boost limit then decides.</description>
+    <CATEGORYMEM index="0" category="4" />
+    <XDFAXIS id="x" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x1E5208" mmedelementsizebits="16" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>% pedal</units>
+      <indexcount>16</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X*0.0625"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x1E5384" mmedelementsizebits="16" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>RPM</units>
+      <indexcount>16</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="z">
+      <EMBEDDEDDATA mmedtypeflags="0x01" mmedaddress="0x1EACCA" mmedelementsizebits="16" mmedrowcount="16" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>Nm</units>
+      <decimalpl>2</decimalpl>
+      <MATH equation="X*0.0625"><VAR id="X" /></MATH>
+    </XDFAXIS>
+  </XDFTABLE>
+
+  <XDFTABLE uniqueid="0x0117" flags="0x0">
+    <title>Pedal to Power - Normal - 0x1EB08A</title>
+    <description>TPWRNORM. Power, divided by engine speed in the code; blended with the torque maps.</description>
+    <CATEGORYMEM index="0" category="4" />
+    <XDFAXIS id="x" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x1E5208" mmedelementsizebits="16" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>% pedal</units>
+      <indexcount>16</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X*0.0625"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x1E5304" mmedelementsizebits="16" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>km/h</units>
+      <indexcount>16</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X*0.0078125"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="z">
+      <EMBEDDEDDATA mmedtypeflags="0x01" mmedaddress="0x1EB08A" mmedelementsizebits="16" mmedrowcount="16" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>kW</units>
+      <decimalpl>2</decimalpl>
+      <MATH equation="X*0.0078125"><VAR id="X" /></MATH>
+    </XDFAXIS>
+  </XDFTABLE>
+
+  <XDFTABLE uniqueid="0x0118" flags="0x0">
+    <title>Pedal to Power - Dynamic - 0x1EB28A</title>
+    <description>TPWRNORM_SPORT. Power, divided by engine speed in the code; blended with the torque maps.</description>
+    <CATEGORYMEM index="0" category="4" />
+    <XDFAXIS id="x" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x1E5208" mmedelementsizebits="16" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>% pedal</units>
+      <indexcount>16</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X*0.0625"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x1E5304" mmedelementsizebits="16" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>km/h</units>
+      <indexcount>16</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X*0.0078125"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="z">
+      <EMBEDDEDDATA mmedtypeflags="0x01" mmedaddress="0x1EB28A" mmedelementsizebits="16" mmedrowcount="16" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>kW</units>
+      <decimalpl>2</decimalpl>
+      <MATH equation="X*0.0078125"><VAR id="X" /></MATH>
+    </XDFAXIS>
+  </XDFTABLE>
+
+  <XDFTABLE uniqueid="0x0119" flags="0x0">
+    <title>Ignition Base (petrol) - 0x1E71DC</title>
+    <description>Factory values are NEGATIVE at high filling and low speed (-1.5 deg at 3000 RPM and 200 % filling). Timing after TDC under boost is therefore normal and is no proof of knock; look at the knock retard per cylinder.</description>
+    <CATEGORYMEM index="0" category="5" />
+    <XDFAXIS id="x" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x1E553E" mmedelementsizebits="16" mmedcolcount="14" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>% filling</units>
+      <indexcount>14</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X*0.006103515625"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x1E50CC" mmedelementsizebits="16" mmedcolcount="20" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>RPM</units>
+      <indexcount>20</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="z">
+      <EMBEDDEDDATA mmedtypeflags="0x01" mmedaddress="0x1E71DC" mmedelementsizebits="16" mmedrowcount="20" mmedcolcount="14" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>deg BTDC</units>
+      <decimalpl>2</decimalpl>
+      <MATH equation="X*0.0625"><VAR id="X" /></MATH>
+    </XDFAXIS>
+  </XDFTABLE>
+
+  <XDFTABLE uniqueid="0x011A" flags="0x0">
+    <title>Ignition Maximum (petrol) - 0x1E825C</title>
+    <description>Second petrol map, higher at high filling. Exact role not confirmed.</description>
+    <CATEGORYMEM index="0" category="5" />
+    <XDFAXIS id="x" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x1E553E" mmedelementsizebits="16" mmedcolcount="14" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>% filling</units>
+      <indexcount>14</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X*0.006103515625"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x1E50CC" mmedelementsizebits="16" mmedcolcount="20" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>RPM</units>
+      <indexcount>20</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="z">
+      <EMBEDDEDDATA mmedtypeflags="0x01" mmedaddress="0x1E825C" mmedelementsizebits="16" mmedrowcount="20" mmedcolcount="14" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>deg BTDC</units>
+      <decimalpl>2</decimalpl>
+      <MATH equation="X*0.0625"><VAR id="X" /></MATH>
+    </XDFAXIS>
+  </XDFTABLE>
+
+  <XDFTABLE uniqueid="0x011B" flags="0x0">
+    <title>Ignition Air Temperature Correction (petrol) - 0x1E763C</title>
+    <description></description>
+    <CATEGORYMEM index="0" category="5" />
+    <XDFAXIS id="x" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x1E553E" mmedelementsizebits="16" mmedcolcount="14" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>% filling</units>
+      <indexcount>14</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X*0.006103515625"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0">
+      <EMBEDDEDDATA mmedtypeflags="0x01" mmedaddress="0x1E5176" mmedelementsizebits="16" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>deg C</units>
+      <indexcount>16</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="z">
+      <EMBEDDEDDATA mmedtypeflags="0x01" mmedaddress="0x1E763C" mmedelementsizebits="16" mmedrowcount="16" mmedcolcount="14" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>deg</units>
+      <decimalpl>2</decimalpl>
+      <MATH equation="X*0.0625"><VAR id="X" /></MATH>
+    </XDFAXIS>
+  </XDFTABLE>
+
+  <XDFTABLE uniqueid="0x011C" flags="0x0">
+    <title>Cruise Control Torque Limit - 0x1F33C8</title>
+    <description>Uses the cruise set speed (DID 0x192B). Earlier versions called this a torque / boost limiter. It has no effect on boost.</description>
+    <CATEGORYMEM index="0" category="6" />
+    <XDFAXIS id="x" uniqueid="0x0">
+      <EMBEDDEDDATA mmedelementsizebits="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <indexcount>8</indexcount>
+      <outputtype>4</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <LABEL index="0" value="0" />
+      <LABEL index="1" value="1" />
+      <LABEL index="2" value="2" />
+      <LABEL index="3" value="3" />
+      <LABEL index="4" value="4" />
+      <LABEL index="5" value="5" />
+      <LABEL index="6" value="6" />
+      <LABEL index="7" value="7" />
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0">
+      <EMBEDDEDDATA mmedelementsizebits="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <indexcount>7</indexcount>
+      <outputtype>4</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <LABEL index="0" value="0" />
+      <LABEL index="1" value="1" />
+      <LABEL index="2" value="2" />
+      <LABEL index="3" value="3" />
+      <LABEL index="4" value="4" />
+      <LABEL index="5" value="5" />
+      <LABEL index="6" value="6" />
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="z">
+      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1F33C8" mmedelementsizebits="16" mmedrowcount="7" mmedcolcount="8" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>raw</units>
+      <decimalpl>0</decimalpl>
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+  </XDFTABLE>
+
+  <XDFTABLE uniqueid="0x011D" flags="0x0">
+    <title>Manifold Pressure Setpoint per Filling (CNG) - 0x1F2B7A</title>
+    <description>Natural gas version of 0x1F29BA.</description>
+    <CATEGORYMEM index="0" category="7" />
+    <XDFAXIS id="x" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x1E50F4" mmedelementsizebits="16" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>RPM</units>
+      <indexcount>16</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x1E553E" mmedelementsizebits="16" mmedcolcount="14" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>% filling</units>
+      <indexcount>14</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X*0.006103515625"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="z">
+      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1F2B7A" mmedelementsizebits="16" mmedrowcount="14" mmedcolcount="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>mbar abs</units>
+      <decimalpl>0</decimalpl>
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+  </XDFTABLE>
+
+  <XDFTABLE uniqueid="0x011E" flags="0x0">
+    <title>Ignition Base (CNG) - 0x1E740C</title>
+    <description>Earlier versions listed this as the base ignition map; a petrol car uses 0x1E71DC.</description>
+    <CATEGORYMEM index="0" category="7" />
+    <XDFAXIS id="x" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x1E553E" mmedelementsizebits="16" mmedcolcount="14" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>% filling</units>
+      <indexcount>14</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X*0.006103515625"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x1E50CC" mmedelementsizebits="16" mmedcolcount="20" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>RPM</units>
+      <indexcount>20</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="z">
+      <EMBEDDEDDATA mmedtypeflags="0x01" mmedaddress="0x1E740C" mmedelementsizebits="16" mmedrowcount="20" mmedcolcount="14" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>deg BTDC</units>
+      <decimalpl>2</decimalpl>
+      <MATH equation="X*0.0625"><VAR id="X" /></MATH>
+    </XDFAXIS>
+  </XDFTABLE>
+
+  <XDFTABLE uniqueid="0x011F" flags="0x0">
+    <title>Lambda (CNG) - 0x1E6936</title>
+    <description></description>
+    <CATEGORYMEM index="0" category="7" />
+    <XDFAXIS id="x" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x1E553E" mmedelementsizebits="16" mmedcolcount="14" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>% filling</units>
+      <indexcount>14</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X*0.006103515625"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0">
+      <EMBEDDEDDATA mmedaddress="0x1E50CC" mmedelementsizebits="16" mmedcolcount="20" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>RPM</units>
+      <indexcount>20</indexcount>
+      <outputtype>2</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="z">
+      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1E6936" mmedelementsizebits="16" mmedrowcount="20" mmedcolcount="14" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <units>lambda</units>
+      <decimalpl>3</decimalpl>
+      <MATH equation="X*0.0009765625"><VAR id="X" /></MATH>
+    </XDFAXIS>
+  </XDFTABLE>
+
+  <XDFTABLE uniqueid="0x0120" flags="0x0">
+    <title>DTC Enable Switch Table (199 bytes) - 0x1F92FA</title>
+    <description>1 byte per fault ID (0..198, 1-to-1 with the 18-byte P-code table at 0x10B73C). 1 = enabled, 0 = disabled. DO NOT blanket-zero!</description>
+    <CATEGORYMEM index="0" category="8" />
+    <XDFAXIS id="x" uniqueid="0x0">
+      <EMBEDDEDDATA mmedelementsizebits="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <indexcount>1</indexcount>
+      <outputtype>4</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <LABEL index="0" value="0" />
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="y" uniqueid="0x0">
+      <EMBEDDEDDATA mmedelementsizebits="16" mmedmajorstridebits="0" mmedminorstridebits="0" />
+      <indexcount>199</indexcount>
+      <outputtype>4</outputtype>
+      <embedinfo type="1" />
+      <datatype>0</datatype>
+      <unittype>0</unittype>
+      <DALINK index="0" />
+      <LABEL index="0" value="0" />
+      <LABEL index="1" value="1" />
+      <LABEL index="2" value="2" />
+      <LABEL index="3" value="3" />
+      <LABEL index="4" value="4" />
+      <LABEL index="5" value="5" />
+      <LABEL index="6" value="6" />
+      <LABEL index="7" value="7" />
+      <LABEL index="8" value="8" />
+      <LABEL index="9" value="9" />
+      <LABEL index="10" value="10" />
+      <LABEL index="11" value="11" />
+      <LABEL index="12" value="12" />
+      <LABEL index="13" value="13" />
+      <LABEL index="14" value="14" />
+      <LABEL index="15" value="15" />
+      <LABEL index="16" value="16" />
+      <LABEL index="17" value="17" />
+      <LABEL index="18" value="18" />
+      <LABEL index="19" value="19" />
+      <LABEL index="20" value="20" />
+      <LABEL index="21" value="21" />
+      <LABEL index="22" value="22" />
+      <LABEL index="23" value="23" />
+      <LABEL index="24" value="24" />
+      <LABEL index="25" value="25" />
+      <LABEL index="26" value="26" />
+      <LABEL index="27" value="27" />
+      <LABEL index="28" value="28" />
+      <LABEL index="29" value="29" />
+      <LABEL index="30" value="30" />
+      <LABEL index="31" value="31" />
+      <LABEL index="32" value="32" />
+      <LABEL index="33" value="33" />
+      <LABEL index="34" value="34" />
+      <LABEL index="35" value="35" />
+      <LABEL index="36" value="36" />
+      <LABEL index="37" value="37" />
+      <LABEL index="38" value="38" />
+      <LABEL index="39" value="39" />
+      <LABEL index="40" value="40" />
+      <LABEL index="41" value="41" />
+      <LABEL index="42" value="42" />
+      <LABEL index="43" value="43" />
+      <LABEL index="44" value="44" />
+      <LABEL index="45" value="45" />
+      <LABEL index="46" value="46" />
+      <LABEL index="47" value="47" />
+      <LABEL index="48" value="48" />
+      <LABEL index="49" value="49" />
+      <LABEL index="50" value="50" />
+      <LABEL index="51" value="51" />
+      <LABEL index="52" value="52" />
+      <LABEL index="53" value="53" />
+      <LABEL index="54" value="54" />
+      <LABEL index="55" value="55" />
+      <LABEL index="56" value="56" />
+      <LABEL index="57" value="57" />
+      <LABEL index="58" value="58" />
+      <LABEL index="59" value="59" />
+      <LABEL index="60" value="60" />
+      <LABEL index="61" value="61" />
+      <LABEL index="62" value="62" />
+      <LABEL index="63" value="63" />
+      <LABEL index="64" value="64" />
+      <LABEL index="65" value="65" />
+      <LABEL index="66" value="66" />
+      <LABEL index="67" value="67" />
+      <LABEL index="68" value="68" />
+      <LABEL index="69" value="69" />
+      <LABEL index="70" value="70" />
+      <LABEL index="71" value="71" />
+      <LABEL index="72" value="72" />
+      <LABEL index="73" value="73" />
+      <LABEL index="74" value="74" />
+      <LABEL index="75" value="75" />
+      <LABEL index="76" value="76" />
+      <LABEL index="77" value="77" />
+      <LABEL index="78" value="78" />
+      <LABEL index="79" value="79" />
+      <LABEL index="80" value="80" />
+      <LABEL index="81" value="81" />
+      <LABEL index="82" value="82" />
+      <LABEL index="83" value="83" />
+      <LABEL index="84" value="84" />
+      <LABEL index="85" value="85" />
+      <LABEL index="86" value="86" />
+      <LABEL index="87" value="87" />
+      <LABEL index="88" value="88" />
+      <LABEL index="89" value="89" />
+      <LABEL index="90" value="90" />
+      <LABEL index="91" value="91" />
+      <LABEL index="92" value="92" />
+      <LABEL index="93" value="93" />
+      <LABEL index="94" value="94" />
+      <LABEL index="95" value="95" />
+      <LABEL index="96" value="96" />
+      <LABEL index="97" value="97" />
+      <LABEL index="98" value="98" />
+      <LABEL index="99" value="99" />
+      <LABEL index="100" value="100" />
+      <LABEL index="101" value="101" />
+      <LABEL index="102" value="102" />
+      <LABEL index="103" value="103" />
+      <LABEL index="104" value="104" />
+      <LABEL index="105" value="105" />
+      <LABEL index="106" value="106" />
+      <LABEL index="107" value="107" />
+      <LABEL index="108" value="108" />
+      <LABEL index="109" value="109" />
+      <LABEL index="110" value="110" />
+      <LABEL index="111" value="111" />
+      <LABEL index="112" value="112" />
+      <LABEL index="113" value="113" />
+      <LABEL index="114" value="114" />
+      <LABEL index="115" value="115" />
+      <LABEL index="116" value="116" />
+      <LABEL index="117" value="117" />
+      <LABEL index="118" value="118" />
+      <LABEL index="119" value="119" />
+      <LABEL index="120" value="120" />
+      <LABEL index="121" value="121" />
+      <LABEL index="122" value="122" />
+      <LABEL index="123" value="123" />
+      <LABEL index="124" value="124" />
+      <LABEL index="125" value="125" />
+      <LABEL index="126" value="126" />
+      <LABEL index="127" value="127" />
+      <LABEL index="128" value="128" />
+      <LABEL index="129" value="129" />
+      <LABEL index="130" value="130" />
+      <LABEL index="131" value="131" />
+      <LABEL index="132" value="132" />
+      <LABEL index="133" value="133" />
+      <LABEL index="134" value="134" />
+      <LABEL index="135" value="135" />
+      <LABEL index="136" value="136" />
+      <LABEL index="137" value="137" />
+      <LABEL index="138" value="138" />
+      <LABEL index="139" value="139" />
+      <LABEL index="140" value="140" />
+      <LABEL index="141" value="141" />
+      <LABEL index="142" value="142" />
+      <LABEL index="143" value="143" />
+      <LABEL index="144" value="144" />
+      <LABEL index="145" value="145" />
+      <LABEL index="146" value="146" />
+      <LABEL index="147" value="147" />
+      <LABEL index="148" value="148" />
+      <LABEL index="149" value="149" />
+      <LABEL index="150" value="150" />
+      <LABEL index="151" value="151" />
+      <LABEL index="152" value="152" />
+      <LABEL index="153" value="153" />
+      <LABEL index="154" value="154" />
+      <LABEL index="155" value="155" />
+      <LABEL index="156" value="156" />
+      <LABEL index="157" value="157" />
+      <LABEL index="158" value="158" />
+      <LABEL index="159" value="159" />
+      <LABEL index="160" value="160" />
+      <LABEL index="161" value="161" />
+      <LABEL index="162" value="162" />
+      <LABEL index="163" value="163" />
+      <LABEL index="164" value="164" />
+      <LABEL index="165" value="165" />
+      <LABEL index="166" value="166" />
+      <LABEL index="167" value="167" />
+      <LABEL index="168" value="168" />
+      <LABEL index="169" value="169" />
+      <LABEL index="170" value="170" />
+      <LABEL index="171" value="171" />
+      <LABEL index="172" value="172" />
+      <LABEL index="173" value="173" />
+      <LABEL index="174" value="174" />
+      <LABEL index="175" value="175" />
+      <LABEL index="176" value="176" />
+      <LABEL index="177" value="177" />
+      <LABEL index="178" value="178" />
+      <LABEL index="179" value="179" />
+      <LABEL index="180" value="180" />
+      <LABEL index="181" value="181" />
+      <LABEL index="182" value="182" />
+      <LABEL index="183" value="183" />
+      <LABEL index="184" value="184" />
+      <LABEL index="185" value="185" />
+      <LABEL index="186" value="186" />
+      <LABEL index="187" value="187" />
+      <LABEL index="188" value="188" />
+      <LABEL index="189" value="189" />
+      <LABEL index="190" value="190" />
+      <LABEL index="191" value="191" />
+      <LABEL index="192" value="192" />
+      <LABEL index="193" value="193" />
+      <LABEL index="194" value="194" />
+      <LABEL index="195" value="195" />
+      <LABEL index="196" value="196" />
+      <LABEL index="197" value="197" />
+      <LABEL index="198" value="198" />
+      <MATH equation="X"><VAR id="X" /></MATH>
+    </XDFAXIS>
+    <XDFAXIS id="z">
+      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x1F92FA" mmedelementsizebits="8" mmedrowcount="199" mmedcolcount="1" mmedmajorstridebits="0" mmedminorstridebits="0" />
       <units>flag</units>
       <decimalpl>0</decimalpl>
       <MATH equation="X"><VAR id="X" /></MATH>
